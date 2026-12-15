@@ -479,7 +479,6 @@ html.js .rv.in{opacity:1;transform:none;}
 .fg textarea{height:88px;resize:vertical;}
 .fg select{cursor:pointer;}
 .fg select option{background:#121214;color:var(--fg);}
-.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;}
 .sbtn{
   font-family:inherit;font-size:var(--micro);letter-spacing:.11em;text-transform:uppercase;font-weight:500;
   background:var(--fg);color:#111;border:1px solid var(--fg);padding:.8rem 2rem;cursor:pointer;
@@ -521,6 +520,14 @@ html.js .rv.in{opacity:1;transform:none;}
 .atab{padding:.65rem 1.4rem;font-size:.78rem;font-weight:700;cursor:pointer;background:#fff;border:none;border-right:1.5px solid #111;font-family:var(--ff-b);transition:.12s;letter-spacing:.02em;}
 .atab:last-child{border-right:none;}
 .atab.on{background:#111;color:#fff;}
+/* Шинэчлэх товч зүүнд, хүснэгтийн холбоос баруунд */
+.atabs.abar{justify-content:space-between;align-items:center;}
+.atabs.abar a.atab{display:flex;align-items:center;text-decoration:none;color:inherit;}
+/* .atab-ийн display-ийг дарахын тулд дараа нь бичигдэв */
+.is-off{display:none;}
+/* Нэвтрэх алдааны мөр. Байрыг нь урьдчилж эзэлнэ — алдаа гарахад
+   товч доошоо үсэрдэггүй. */
+.aerr{margin-top:.75rem;color:#dc2626;font-size:.8rem;min-height:1.2em;}
 .apane{display:none;}
 .apane.on{display:block;}
 .atable{width:100%;border-collapse:collapse;font-size:.8rem;border:1.5px solid #111;}
@@ -533,11 +540,7 @@ html.js .rv.in{opacity:1;transform:none;}
 .bdg.y{background:#fef9c3;color:#a16207;}
 .bdg.b{background:#dbeafe;color:#1d4ed8;}
 .bdg.r{background:#fee2e2;color:#dc2626;}
-.aform{border:1.5px solid #111;padding:1.8rem;}
-.aform h3{font-weight:800;margin-bottom:1.3rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.05em;}
 .status-sel{font-size:.75rem;border:1px solid #ddd;padding:.2rem .4rem;background:#fff;font-family:var(--ff-b);cursor:pointer;outline:none;}
-.del-btn{font-size:.7rem;background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;padding:.2rem .5rem;cursor:pointer;font-family:var(--ff-b);font-weight:700;}
-.del-btn:hover{background:#fca5a5;}
 
 
 @media(max-width:768px){
@@ -1537,10 +1540,10 @@ html.js .rv.in{opacity:1;transform:none;}
     </div>
     <div class="alogin">
       <h2>Нэвтрэх</h2>
-      <p>Зөвхөн зөвшөөрөлтэй хэрэглэгчид нэвтэрнэ</p>
-      <div class="fg"><label for="aU">Нэвтрэх нэр</label><input type="text" id="aU" placeholder="admin"></div>
-      <div class="fg"><label for="aP">Нууц үг</label><input type="password" id="aP" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <p>Нууц үгийг Google-ийн сервер шалгана</p>
+      <div class="fg"><label for="aP">Нууц үг</label><input type="password" id="aP" autocomplete="current-password" placeholder="••••••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="btn dark" style="width:100%;margin-top:.5rem;" onclick="doLogin()">Нэвтрэх →</button>
+      <p id="aErr" class="aerr" role="alert"></p>
     </div>
   </div>
   <!-- DASHBOARD -->
@@ -1564,40 +1567,26 @@ html.js .rv.in{opacity:1;transform:none;}
         </div>
         <div class="astat">
           <div class="av" id="sDone">0</div>
-          <div class="al">Хариусан</div>
+          <div class="al">Гэрээ хийсэн</div>
           <div class="ac" style="color:#16a34a;" id="sDoneSub"></div>
         </div>
       </div>
-      <!-- TABS -->
-      <div class="atabs">
-        <button class="atab on" onclick="aTab('messages',this)">Хүсэлтүүд</button>
-        <button class="atab" onclick="aTab('settings',this)">Тохиргоо</button>
+      <!-- ХЭРЭГСЭЛ -->
+      <div class="atabs abar">
+        <button class="atab on" type="button" onclick="loadLeads()">↻ Шинэчлэх</button>
+        <a class="atab is-off" id="aSheet" href="#" target="_blank" rel="noopener">Хүснэгтийг нээх →</a>
       </div>
-      <!-- MESSAGES -->
+      <!-- ХҮСЭЛТҮҮД -->
       <div class="apane on" id="ap-messages">
         <table class="atable">
           <thead>
             <tr>
-              <th>Нэр</th><th>Имэйл</th><th>Утас</th><th>Үйлчилгээ</th><th>Огноо</th><th>Төлөв</th><th></th>
+              <th>Огноо</th><th>Нэр</th><th>Холбоо барих</th><th>Багц</th>
+              <th>Төсөв</th><th>Эх сурвалж</th><th>Төлөв</th>
             </tr>
           </thead>
           <tbody id="messagesBody"></tbody>
         </table>
-      </div>
-      <!-- SETTINGS -->
-      <div class="apane" id="ap-settings">
-        <div class="aform">
-          <h3>Ерөнхий тохиргоо</h3>
-          <div class="fg-row">
-            <div class="fg"><label for="aCompany">Компанийн нэр</label><input id="aCompany" type="text" value="Gerelt Solutions"></div>
-            <div class="fg"><label for="aPhone">Утас</label><input id="aPhone" type="text" value="+976 7210-0262"></div>
-          </div>
-          <div class="fg"><label for="aEmail">Имэйл</label><input id="aEmail" type="email" value="gereltsolutions01@gmail.com"></div>
-          <button class="btn dark" style="max-width:160px;" onclick="alert('Тохиргоо хадгалагдлаа!')">Хадгалах</button>
-          <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid #eee;">
-            <button class="del-btn" style="font-size:.75rem;padding:.4rem .9rem;" onclick="clearAllData()">⚠ Бүх өгөгдлийг устгах</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1681,11 +1670,6 @@ async function sendToSheet(p){
   }catch(e){ return false; }
 }
 
-// ── DATA LAYER ──────────────────────────────────────────────
-function getData(k){return JSON.parse(localStorage.getItem(k)||'[]');}
-function saveData(k,d){localStorage.setItem(k,JSON.stringify(d));}
-function genId(){return '#GS'+String(Date.now()).slice(-5);}
-function today(){return new Date().toISOString().split('T')[0];}
 
 
 // ── ХҮСЭЛТИЙН ЦОНХ ───────────────────────────────────────────
@@ -1714,20 +1698,6 @@ async function submitRequest(){
 
   if(!name){alert('Нэрээ оруулна уу.');return;}
   if(!contact){alert('Утас эсвэл имэйл хаягаа оруулна уу.');return;}
-
-  const isMail=contact.includes('@');
-  const msgs=getData('gs_messages');
-  msgs.unshift({
-    id:genId(),
-    name,
-    phone:isMail?'':contact,
-    email:isMail?contact:'',
-    service:_reqPkg+' — '+service,
-    message:'Төсөв: '+budget+(brief?'\n'+brief:''),
-    date:today(),
-    status:'Шинэ'
-  });
-  saveData('gs_messages',msgs);
 
   // Илгээж байх хооронд товчийг түгжинэ — давхар илгээхээс сэргийлнэ
   const btn=document.querySelector('#reqModal .sbtn');
@@ -1758,99 +1728,153 @@ async function submitRequest(){
   }
 }
 
-// ── ADMIN ────────────────────────────────────────────────────
-function openAdmin(){document.getElementById('adminBg').classList.add('open');}
-function closeAdmin(){
-  document.getElementById('adminBg').classList.remove('open');
-  document.getElementById('aLogin').style.display='block';
-  document.getElementById('aDash').style.display='none';
-  document.getElementById('aU').value='';
-  document.getElementById('aP').value='';
-}
-function doLogin(){
-  const u=document.getElementById('aU').value;
-  const p=document.getElementById('aP').value;
-  if(u==='admin'&&p==='admin123'){
-    document.getElementById('aLogin').style.display='none';
-    document.getElementById('aDash').style.display='block';
-    renderDash();
-  }else{
-    alert('Нэвтрэх нэр эсвэл нууц үг буруу!');
-  }
+// ── АДМИН ПАНЕЛ ──────────────────────────────────────────────
+// Өгөгдөл Google Sheet дээр, нууц үг Apps Script-ийн Script
+// Properties дотор байна. Статик сайт нууцаа хадгалж чаддаггүй тул
+// шалгах ажлыг сервер хийнэ — энд зөвхөн асууж, хариуг харуулна.
+//
+// Өмнө нь энэ панел localStorage уншдаг байв. Тэр нь зочны өөрийнх
+// нь хөтөч дээр хадгалагддаг тул эзэнд нь нэг ч хүсэлт харагддаггүй,
+// нууц үг нь кодонд ил бичигдсэн байв.
+
+var ADMIN = { rows: [], total: 0 };
+var STATUSES = ['Шинэ','Холбогдсон','Санал илгээсэн','Гэрээ хийсэн','Татгалзсан'];
+
+// Нууц үгийг sessionStorage-д барина: хуудас дахин ачаалахад
+// нэвтэрсэн хэвээр, хөтчөө хаахад арилна.
+function adminPass(){ try{ return sessionStorage.getItem('gs_admin')||''; }catch(e){ return ''; } }
+function setAdminPass(v){
+  try{ v ? sessionStorage.setItem('gs_admin',v) : sessionStorage.removeItem('gs_admin'); }catch(e){}
 }
 
-function renderDash(){
+// HTML-д шууд оруулахын өмнө заавал дамжуулна. Үгүй бол нэрийнхээ
+// оронд код бичиж илгээсэн хүн ТАНЫ хөтөч дээр түүнийг ажиллуулна.
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+async function adminApi(action,extra){
+  if(!FORM.sheet) return {ok:false,err:'Бүртгэлийн сан холбогдоогүй байна (google-sheet/ТОХИРУУЛГА.md).'};
+  try{
+    var r = await fetch(FORM.sheet,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(Object.assign({action:action,pass:adminPass()},extra||{}))
+    });
+    return await r.json();
+  }catch(e){ return {ok:false,err:'Сүлжээнд холбогдож чадсангүй'}; }
+}
+
+function openAdmin(){
+  document.getElementById('adminBg').classList.add('open');
+  if(adminPass()) loadLeads();          // өмнө нэвтэрсэн бол шууд нээнэ
+}
+
+function closeAdmin(){
+  document.getElementById('adminBg').classList.remove('open');
+  showLogin();
+}
+
+function showLogin(){
+  document.getElementById('aLogin').style.display='block';
+  document.getElementById('aDash').style.display='none';
+  document.getElementById('aP').value='';
+  document.getElementById('aErr').textContent='';
+}
+
+function adminErr(m){ document.getElementById('aErr').textContent=m; }
+
+async function doLogin(){
+  var pass=document.getElementById('aP').value;
+  if(!pass){ adminErr('Нууц үгээ оруулна уу.'); return; }
+  setAdminPass(pass);
+  adminErr('Шалгаж байна…');
+  var ok=await loadLeads();
+  if(!ok) setAdminPass('');             // буруу байсан тул санахгүй
+}
+
+// Амжилттай эсэхийг буцаана
+async function loadLeads(){
+  var d=await adminApi('list');
+  if(!d.ok){
+    // showLogin() алдааны мөрийг цэвэрлэдэг тул энд гараар сольно
+    document.getElementById('aLogin').style.display='block';
+    document.getElementById('aDash').style.display='none';
+    adminErr(d.err||'Нэвтэрч чадсангүй');
+    return false;
+  }
+  ADMIN.rows=d.rows||[];
+  ADMIN.total=d.total||ADMIN.rows.length;
+  document.getElementById('aLogin').style.display='none';
+  document.getElementById('aDash').style.display='block';
+  var link=document.getElementById('aSheet');
+  if(d.url){ link.href=d.url; link.classList.remove('is-off'); }
   renderStats();
   renderMessages();
+  return true;
 }
 
 function renderStats(){
-  const msgs=getData('gs_messages');
-  const newMsgs=msgs.filter(m=>m.status==='Шинэ').length;
-  const done=msgs.filter(m=>m.status==='Хариусан').length;
+  var rows=ADMIN.rows;
+  var nw=rows.filter(function(r){return r.status==='Шинэ';}).length;
+  var done=rows.filter(function(r){return r.status==='Гэрээ хийсэн';}).length;
 
-  document.getElementById('sMessages').textContent=msgs.length;
-  document.getElementById('sMessagesSub').textContent=msgs.length?'Нийт бүртгэгдсэн':'Одоогоор байхгүй';
-  document.getElementById('sNew').textContent=newMsgs;
-  document.getElementById('sNewSub').textContent=newMsgs?'⏳ Хариу хүлээж буй':'';
+  document.getElementById('sMessages').textContent=ADMIN.total;
+  document.getElementById('sMessagesSub').textContent=
+    !ADMIN.total ? 'Одоогоор байхгүй'
+    : rows.length<ADMIN.total ? 'Сүүлийн '+rows.length+'-г харуулж байна'
+    : 'Нийт бүртгэгдсэн';
+  document.getElementById('sNew').textContent=nw;
+  document.getElementById('sNewSub').textContent=nw?'⏳ Хариу хүлээж буй':'';
   document.getElementById('sDone').textContent=done;
-  document.getElementById('sDoneSub').textContent=done?'Хариу өгсөн':'';
+  document.getElementById('sDoneSub').textContent=done?'Амжилттай':'';
 }
 
-const BADGE={'Төлсөн':'g','Хүлээгдэж':'y','Шинэ':'b','Хариусан':'g','Цуцалсан':'r'};
 function renderMessages(){
-  const msgs=getData('gs_messages');
-  const tbody=document.getElementById('messagesBody');
-  if(!msgs.length){
-    tbody.innerHTML='<tr class="empty-row"><td colspan="7">Одоогоор мессеж байхгүй байна</td></tr>';
+  var rows=ADMIN.rows, tb=document.getElementById('messagesBody');
+  if(!rows.length){
+    tb.innerHTML='<tr class="empty-row"><td colspan="7">Одоогоор хүсэлт байхгүй байна</td></tr>';
     return;
   }
-  tbody.innerHTML=msgs.map((m,i)=>`
-    <tr>
-      <td style="font-weight:600;">${m.name}</td>
-      <td>${m.email}</td>
-      <td>${m.phone||'—'}</td>
-      <td>${m.service}</td>
-      <td>${m.date}</td>
-      <td>
-        <select class="status-sel" onchange="updateMsgStatus(${i},this.value)">
-          ${['Шинэ','Хариусан','Хүлээгдэж'].map(s=>`<option${m.status===s?' selected':''}>${s}</option>`).join('')}
-        </select>
-      </td>
-      <td><button class="del-btn" onclick="deleteMsg(${i})">Устгах</button></td>
-    </tr>
-  `).join('');
+  tb.innerHTML=rows.map(function(r){
+    var contact=r.phone||r.email||'';
+    var href=r.phone ? 'tel:'+r.phone.replace(/[^+0-9]/g,'')
+           : r.email ? 'mailto:'+r.email : '';
+    return '<tr>'
+      +'<td style="white-space:nowrap;">'+esc(r.date)+'</td>'
+      +'<td style="font-weight:600;" title="'+esc(r.message)+'">'+esc(r.name||'—')+'</td>'
+      +'<td>'+(href?'<a href="'+esc(href)+'">'+esc(contact)+'</a>':'—')+'</td>'
+      +'<td>'+esc(r.pkg||r.service||'—')+'</td>'
+      +'<td>'+esc(r.budget||'—')+'</td>'
+      +'<td>'+esc(r.referrer||'—')+'</td>'
+      +'<td><select class="status-sel" data-row="'+esc(r.row)+'" onchange="setStatus(this)">'
+      + STATUSES.map(function(s){
+          return '<option'+(r.status===s?' selected':'')+'>'+esc(s)+'</option>';
+        }).join('')
+      +'</select></td>'
+      +'</tr>';
+  }).join('');
 }
 
-function updateMsgStatus(i,v){
-  const msgs=getData('gs_messages');
-  msgs[i].status=v;
-  saveData('gs_messages',msgs);
-  renderStats();
-}
+async function setStatus(sel){
+  var row=Number(sel.getAttribute('data-row'));
+  var want=sel.value;
+  var rec=ADMIN.rows.filter(function(r){return r.row===row;})[0];
+  var prev=rec?rec.status:'Шинэ';
 
-function deleteMsg(i){
-  if(!confirm('Мессежийг устгах уу?'))return;
-  const msgs=getData('gs_messages');
-  msgs.splice(i,1);
-  saveData('gs_messages',msgs);
-  renderDash();
-}
+  sel.disabled=true;
+  var d=await adminApi('status',{row:row,status:want});
+  sel.disabled=false;
 
-function clearAllData(){
-  if(!confirm('⚠ Бүх хүсэлтийг устгах уу?\n\nЭнэ үйлдлийг буцаах боломжгүй!'))return;
-
-  localStorage.removeItem('gs_messages');
-  renderDash();
-  alert('Бүх өгөгдөл устгагдлаа.');
-}
-
-function aTab(id,el){
-  document.querySelectorAll('.apane').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('on'));
-  document.getElementById('ap-'+id).classList.add('on');
-  el.classList.add('on');
-  if(id==='messages')renderMessages();
+  if(d.ok){
+    if(rec) rec.status=want;
+    renderStats();
+  }else{
+    sel.value=prev;                     // хадгалагдаагүйг нуухгүй
+    alert('Төлвийг хадгалж чадсангүй: '+(d.err||'тодорхойгүй алдаа'));
+  }
 }
 </script>
 
