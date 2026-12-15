@@ -1,0 +1,252 @@
+{
+ "corporate/egnee": {
+  "bg": "rgb(251, 250, 253)",
+  "lum": 0.96,
+  "dark": false
+ },
+ "corporate/guur": {
+  "bg": "rgb(251, 250, 247)",
+  "lum": 0.956,
+  "dark": false
+ },
+ "corporate/hurd": {
+  "bg": "rgb(18, 16, 20)",
+  "lum": 0.005,
+  "dark": true
+ },
+ "corporate/tsamhag": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "corporate/tulga": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "education/ihsurguuli": {
+  "bg": "rgb(252, 251, 249)",
+  "lum": 0.965,
+  "dark": false
+ },
+ "education/mergejil": {
+  "bg": "rgb(250, 248, 243)",
+  "lum": 0.939,
+  "dark": false
+ },
+ "education/onlain": {
+  "bg": "rgb(11, 12, 20)",
+  "lum": 0.004,
+  "dark": true
+ },
+ "education/surah": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "education/tsetserleg": {
+  "bg": "rgb(255, 251, 244)",
+  "lum": 0.968,
+  "dark": false
+ },
+ "event/arga": {
+  "bg": "rgb(11, 12, 16)",
+  "lum": 0.004,
+  "dark": true
+ },
+ "event/bayar": {
+  "bg": "rgb(255, 252, 247)",
+  "lum": 0.976,
+  "dark": false
+ },
+ "event/hurim": {
+  "bg": "rgb(253, 251, 249)",
+  "lum": 0.967,
+  "dark": false
+ },
+ "event/tanhim": {
+  "bg": "rgb(251, 250, 247)",
+  "lum": 0.956,
+  "dark": false
+ },
+ "event/tsetseg": {
+  "bg": "rgb(253, 251, 250)",
+  "lum": 0.968,
+  "dark": false
+ },
+ "fitness/barber": {
+  "bg": "rgb(19, 16, 13)",
+  "lum": 0.005,
+  "dark": true
+ },
+ "fitness/goo": {
+  "bg": "rgb(255, 251, 250)",
+  "lum": 0.972,
+  "dark": false
+ },
+ "fitness/spa": {
+  "bg": "rgb(23, 19, 15)",
+  "lum": 0.007,
+  "dark": true
+ },
+ "fitness/yog": {
+  "bg": "rgb(250, 248, 244)",
+  "lum": 0.94,
+  "dark": false
+ },
+ "fitness/zaal": {
+  "bg": "rgb(10, 11, 13)",
+  "lum": 0.003,
+  "dark": true
+ },
+ "health/emneleg": {
+  "bg": "rgb(251, 252, 253)",
+  "lum": 0.972,
+  "dark": false
+ },
+ "health/emsan": {
+  "bg": "rgb(250, 252, 250)",
+  "lum": 0.968,
+  "dark": false
+ },
+ "health/lab": {
+  "bg": "rgb(247, 249, 250)",
+  "lum": 0.944,
+  "dark": false
+ },
+ "health/setgel": {
+  "bg": "rgb(251, 248, 244)",
+  "lum": 0.942,
+  "dark": false
+ },
+ "health/shud": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "portfolio/duu": {
+  "bg": "rgb(8, 9, 12)",
+  "lum": 0.003,
+  "dark": true
+ },
+ "portfolio/huudas": {
+  "bg": "rgb(247, 244, 238)",
+  "lum": 0.906,
+  "dark": false
+ },
+ "portfolio/or": {
+  "bg": "rgb(13, 13, 14)",
+  "lum": 0.004,
+  "dark": true
+ },
+ "portfolio/suljee": {
+  "bg": "rgb(6, 16, 12)",
+  "lum": 0.004,
+  "dark": true
+ },
+ "portfolio/zurag": {
+  "bg": "rgb(9, 9, 11)",
+  "lum": 0.003,
+  "dark": true
+ },
+ "realestate/barilga": {
+  "bg": "rgb(15, 17, 19)",
+  "lum": 0.005,
+  "dark": true
+ },
+ "realestate/gazar": {
+  "bg": "rgb(251, 250, 246)",
+  "lum": 0.955,
+  "dark": false
+ },
+ "realestate/inter": {
+  "bg": "rgb(247, 246, 244)",
+  "lum": 0.922,
+  "dark": false
+ },
+ "realestate/oron": {
+  "bg": "rgb(250, 250, 250)",
+  "lum": 0.956,
+  "dark": false
+ },
+ "realestate/turees": {
+  "bg": "rgb(251, 250, 248)",
+  "lum": 0.957,
+  "dark": false
+ },
+ "restaurant/guurs": {
+  "bg": "rgb(253, 251, 247)",
+  "lum": 0.966,
+  "dark": false
+ },
+ "restaurant/navch": {
+  "bg": "rgb(250, 252, 248)",
+  "lum": 0.967,
+  "dark": false
+ },
+ "restaurant/togoo": {
+  "bg": "rgb(255, 251, 242)",
+  "lum": 0.967,
+  "dark": false
+ },
+ "restaurant/utaa": {
+  "bg": "rgb(14, 12, 10)",
+  "lum": 0.004,
+  "dark": true
+ },
+ "restaurant/zoolon": {
+  "bg": "rgb(255, 249, 246)",
+  "lum": 0.957,
+  "dark": false
+ },
+ "shop/horshoo": {
+  "bg": "rgb(251, 250, 244)",
+  "lum": 0.954,
+  "dark": false
+ },
+ "shop/sav": {
+  "bg": "rgb(252, 252, 251)",
+  "lum": 0.973,
+  "dark": false
+ },
+ "shop/torgon": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "shop/tulhuur": {
+  "bg": "rgb(7, 11, 20)",
+  "lum": 0.003,
+  "dark": true
+ },
+ "shop/zah": {
+  "bg": "rgb(255, 255, 255)",
+  "lum": 1,
+  "dark": false
+ },
+ "travel/agent": {
+  "bg": "rgb(250, 250, 252)",
+  "lum": 0.957,
+  "dark": false
+ },
+ "travel/amralt": {
+  "bg": "rgb(250, 252, 252)",
+  "lum": 0.97,
+  "dark": false
+ },
+ "travel/ayalal": {
+  "bg": "rgb(250, 250, 248)",
+  "lum": 0.955,
+  "dark": false
+ },
+ "travel/buudal": {
+  "bg": "rgb(252, 251, 249)",
+  "lum": 0.965,
+  "dark": false
+ },
+ "travel/ger": {
+  "bg": "rgb(251, 248, 242)",
+  "lum": 0.941,
+  "dark": false
+ }
+}

@@ -591,6 +591,13 @@ html.js .rv.in{opacity:1;transform:none;}
 .rbox .sbtn{margin-top:.4rem;}
 .mbox h3{font-weight:500!important;letter-spacing:-.02em;}
 .mbox .msub{color:var(--dim)!important;}
+/* .mclose нь color:#111 — цайвар цонхны үеийн үлдэгдэл. Цонх
+   харанхуй болсон тул × нь 1.05:1 контрасттай, үл үзэгдэх байв.
+   Хүсэлтийн цонхонд ч мөн адил. */
+.mbox .mclose{color:var(--mut);min-width:44px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  top:.35rem;right:.45rem;transition:color .18s;}
+.mbox .mclose:hover{color:var(--fg);}
 
 
 /* ═══ HERO — ХӨТЧИЙН ХҮРЭЭТЭЙ ═══════════════════════════════
@@ -721,6 +728,59 @@ html.js .rv.in{opacity:1;transform:none;}
 .wchip:hover{color:var(--fg);border-color:var(--fg);}
 .wchip[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg);}
 .wall-note{margin-top:var(--s3);font-size:13px;color:var(--mut2);}
+.wall-acts{display:flex;gap:.5rem;flex-wrap:wrap;}
+.wchip-p{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600;}
+.wchip-p:hover{background:#FFD468;border-color:#FFD468;color:var(--ink);}
+
+/* ── ЗАГВАР СОНГОГЧ ────────────────────────────────────────
+   Тавин загварыг нэг дор тавихаар хүн юу сонгохоо мэдэхгүй.
+   Гурван асуулт асууж, хамгийн ойр гурвыг л харуулна. */
+.fbox{max-width:580px;}
+.fq-q{font-size:1.02rem;font-weight:600;margin-bottom:.35rem;color:var(--fg);}
+.fq-h{font-size:12.5px;color:var(--mut2);margin-bottom:1rem;}
+.fopts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.fopt{
+  display:flex;align-items:center;min-height:48px;padding:.6rem .9rem;
+  border:1px solid var(--line-strong);border-radius:var(--r);
+  background:none;color:var(--fg);font-family:inherit;font-size:13.5px;
+  text-align:left;cursor:pointer;transition:border-color .18s,background .18s;
+}
+.fopt:hover{border-color:var(--fg);}
+.fopt[aria-pressed="true"]{border-color:var(--acc);background:rgba(254,196,58,.1);}
+.fopt b{font-weight:600;}
+.fopt s{display:block;text-decoration:none;font-size:11.5px;color:var(--mut2);margin-top:.15rem;}
+
+.frow{display:flex;align-items:center;gap:.6rem;margin-top:1.4rem;}
+.frow .sbtn{margin-left:auto;}
+.fback{
+  background:none;border:0;color:var(--mut);font-family:inherit;font-size:13px;
+  cursor:pointer;min-height:44px;padding:0 .2rem;
+}
+.fback:hover{color:var(--fg);}
+
+.fres{display:grid;gap:.6rem;}
+.fcard{
+  display:grid;grid-template-columns:104px 1fr;gap:.9rem;align-items:center;
+  border:1px solid var(--line);border-radius:var(--r);padding:.6rem;
+}
+.fcard img{width:104px;aspect-ratio:16/10;object-fit:cover;border-radius:4px;display:block;}
+.fcard-n{font-size:15px;font-weight:600;}
+.fcard-m{font-size:12px;color:var(--mut2);margin:.1rem 0 .5rem;}
+.fcard-b{display:flex;gap:.4rem;flex-wrap:wrap;}
+.fcard-b a,.fcard-b button{
+  min-height:36px;padding:0 .8rem;border-radius:999px;font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;cursor:pointer;font-family:inherit;
+  border:1px solid var(--line-strong);background:none;color:var(--fg);
+  text-decoration:none;transition:border-color .18s,background .18s,color .18s;
+}
+.fcard-b .go{background:var(--acc);border-color:var(--acc);color:var(--ink);}
+.fcard-b button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);}
+.fnone{font-size:13.5px;color:var(--mut);}
+@media(max-width:560px){
+  .fopts{grid-template-columns:1fr;}
+  .fcard{grid-template-columns:76px 1fr;gap:.7rem;}
+  .fcard img{width:76px;}
+}
 
 /* ── Нугалдаг категор ──────────────────────────────────────
    Тавин тайл нэг дор байхад хуудас хэмжээгүй урт болж,
@@ -935,7 +995,10 @@ html.js .rv.in{opacity:1;transform:none;}
 
     <div class="wall-bar rv"><!-- WALL:BAR -->
       <p class="wall-sum">10 категор · 50 загвар</p>
-      <button type="button" class="wchip" id="wallAll" aria-pressed="false">Бүгдийг нээх</button>
+      <span class="wall-acts">
+        <button type="button" class="wchip wchip-p" id="findBtn">Надад тохирох загвар олох</button>
+        <button type="button" class="wchip" id="wallAll" aria-pressed="false">Бүгдийг нээх</button>
+      </span>
     <!-- /WALL:BAR --></div>
 
     <div class="wall-acc rv" id="wall"><!-- WALL:TILES -->
@@ -1271,6 +1334,10 @@ html.js .rv.in{opacity:1;transform:none;}
       </div>
     <!-- /WALL:TILES --></div>
     <p class="wall-note rv">Аль нэг дээр дарвал тухайн загвар шинэ цонхонд нээгдэнэ.</p>
+    <!-- Сонгогчийн өгөгдөл. _sync-home.py үүсгэнэ — гараар бүү зас. -->
+    <!-- MATCH:DATA -->
+      <script type="application/json" id="tplData">[{"c":"corporate","cn":"Танилцуулга","f":"tulga","n":"Тулга","p":"300,000₮","t":"Цэгцтэй, цэнхэр","dark":0,"m":"plain","g":["show","lead"]},{"c":"corporate","cn":"Танилцуулга","f":"hurd","n":"Хүрд","p":"350,000₮","t":"Харанхуй, сериф","dark":1,"m":"elegant","g":["show","lead"]},{"c":"corporate","cn":"Танилцуулга","f":"tsamhag","n":"Цамхаг","p":"350,000₮","t":"Хуваасан, зоригтой","dark":0,"m":"bold","g":["show","lead"]},{"c":"corporate","cn":"Танилцуулга","f":"egnee","n":"Эгнээ","p":"300,000₮","t":"Зөөлөн, цайвар","dark":0,"m":"calm","g":["show","lead"]},{"c":"corporate","cn":"Танилцуулга","f":"guur","n":"Гүүр","p":"350,000₮","t":"Албан ёсны, хүрэн шар","dark":0,"m":"elegant","g":["show","lead"]},{"c":"shop","cn":"Дэлгүүр","f":"zah","n":"Зах","p":"500,000₮","t":"Блок, улбар","dark":0,"m":"bold","g":["sell","show"]},{"c":"shop","cn":"Дэлгүүр","f":"sav","n":"Сав","p":"500,000₮","t":"Бутик, цагаан","dark":0,"m":"plain","g":["sell","show"]},{"c":"shop","cn":"Дэлгүүр","f":"tulhuur","n":"Түлхүүр","p":"550,000₮","t":"Харанхуй, техник","dark":1,"m":"bold","g":["sell","show"]},{"c":"shop","cn":"Дэлгүүр","f":"horshoo","n":"Хоршоо","p":"500,000₮","t":"Органик, ногоон","dark":0,"m":"calm","g":["sell","show"]},{"c":"shop","cn":"Дэлгүүр","f":"torgon","n":"Торгон","p":"550,000₮","t":"Хувцас, эсрэгцэл","dark":0,"m":"elegant","g":["sell","show"]},{"c":"restaurant","cn":"Ресторан","f":"guurs","n":"Гуурс","p":"350,000₮","t":"Дэгжин, цөцгий","dark":0,"m":"elegant","g":["book","show"]},{"c":"restaurant","cn":"Ресторан","f":"utaa","n":"Утаа","p":"380,000₮","t":"Харанхуй, бар","dark":1,"m":"elegant","g":["book","show"]},{"c":"restaurant","cn":"Ресторан","f":"navch","n":"Навч","p":"350,000₮","t":"Гэрэлтэй, кафе","dark":0,"m":"calm","g":["book","show"]},{"c":"restaurant","cn":"Ресторан","f":"togoo","n":"Тогоо","p":"350,000₮","t":"Тод, хурдан","dark":0,"m":"bold","g":["book","show"]},{"c":"restaurant","cn":"Ресторан","f":"zoolon","n":"Зөөлөн","p":"350,000₮","t":"Нарийн боов, ягаан","dark":0,"m":"calm","g":["book","show"]},{"c":"portfolio","cn":"Портфолио","f":"or","n":"Ор","p":"300,000₮","t":"Бруталист, хар","dark":1,"m":"bold","g":["work","lead"]},{"c":"portfolio","cn":"Портфолио","f":"huudas","n":"Хуудас","p":"300,000₮","t":"Редактор, сериф","dark":0,"m":"elegant","g":["work","lead"]},{"c":"portfolio","cn":"Портфолио","f":"zurag","n":"Зураг","p":"320,000₮","t":"Зураг, бүтэн дэлгэц","dark":1,"m":"elegant","g":["work","lead"]},{"c":"portfolio","cn":"Портфолио","f":"suljee","n":"Сүлжээ","p":"320,000₮","t":"Хөгжүүлэгч, моно","dark":1,"m":"plain","g":["work","lead"]},{"c":"portfolio","cn":"Портфолио","f":"duu","n":"Дуу","p":"320,000₮","t":"Хөгжим, харанхуй","dark":1,"m":"bold","g":["work","lead"]},{"c":"education","cn":"Боловсрол","f":"surah","n":"Сурах","p":"350,000₮","t":"Сургууль, цэнхэр","dark":0,"m":"calm","g":["enrol","show","lead"]},{"c":"education","cn":"Боловсрол","f":"mergejil","n":"Мэргэжил","p":"380,000₮","t":"Мэргэжил, ногоон","dark":0,"m":"plain","g":["enrol","show","lead"]},{"c":"education","cn":"Боловсрол","f":"onlain","n":"Онлайн","p":"450,000₮","t":"Платформ, харанхуй","dark":1,"m":"bold","g":["enrol","show","lead"]},{"c":"education","cn":"Боловсрол","f":"tsetserleg","n":"Цэцэрлэг","p":"350,000₮","t":"Цэцэрлэг, улбар","dark":0,"m":"calm","g":["enrol","show","lead"]},{"c":"education","cn":"Боловсрол","f":"ihsurguuli","n":"Дээд","p":"420,000₮","t":"Их сургууль, час улаан","dark":0,"m":"elegant","g":["enrol","show","lead"]},{"c":"health","cn":"Эрүүл мэнд","f":"emneleg","n":"Эмнэлэг","p":"420,000₮","t":"Клиник, номин цэнхэр","dark":0,"m":"calm","g":["book","show","lead"]},{"c":"health","cn":"Эрүүл мэнд","f":"shud","n":"Шүд","p":"380,000₮","t":"Шүд, ногоон","dark":0,"m":"plain","g":["book","show","lead"]},{"c":"health","cn":"Эрүүл мэнд","f":"lab","n":"Лаборатори","p":"450,000₮","t":"Лаборатори, техник","dark":0,"m":"plain","g":["book","show","lead"]},{"c":"health","cn":"Эрүүл мэнд","f":"setgel","n":"Сэтгэл","p":"380,000₮","t":"Зөвлөгөө, дулаан","dark":0,"m":"calm","g":["book","show","lead"]},{"c":"health","cn":"Эрүүл мэнд","f":"emsan","n":"Эмийн сан","p":"400,000₮","t":"Эмийн сан, ногоон","dark":0,"m":"plain","g":["book","show","lead"]},{"c":"fitness","cn":"Фитнес","f":"zaal","n":"Заал","p":"420,000₮","t":"Фитнес, харанхуй","dark":1,"m":"bold","g":["book","sell","show"]},{"c":"fitness","cn":"Фитнес","f":"yog","n":"Йог","p":"350,000₮","t":"Йог, цайвар","dark":0,"m":"calm","g":["book","sell","show"]},{"c":"fitness","cn":"Фитнес","f":"goo","n":"Гоо сайхан","p":"380,000₮","t":"Салон, ягаан","dark":0,"m":"elegant","g":["book","sell","show"]},{"c":"fitness","cn":"Фитнес","f":"spa","n":"Спа","p":"400,000₮","t":"Спа, харанхуй","dark":1,"m":"elegant","g":["book","sell","show"]},{"c":"fitness","cn":"Фитнес","f":"barber","n":"Үсчин","p":"350,000₮","t":"Үсчин, хүрэн","dark":1,"m":"bold","g":["book","sell","show"]},{"c":"travel","cn":"Аялал","f":"ger","n":"Гэр бааз","p":"400,000₮","t":"Бааз, хүрэн шар","dark":0,"m":"calm","g":["book","show"]},{"c":"travel","cn":"Аялал","f":"buudal","n":"Зочид буудал","p":"480,000₮","t":"Буудал, ногоон","dark":0,"m":"elegant","g":["book","show"]},{"c":"travel","cn":"Аялал","f":"ayalal","n":"Аялал","p":"450,000₮","t":"Аялал, ногоон","dark":0,"m":"plain","g":["book","show"]},{"c":"travel","cn":"Аялал","f":"amralt","n":"Амралт","p":"420,000₮","t":"Амралт, номин","dark":0,"m":"calm","g":["book","show"]},{"c":"travel","cn":"Аялал","f":"agent","n":"Агентлаг","p":"420,000₮","t":"Агентлаг, хөх","dark":0,"m":"plain","g":["book","show"]},{"c":"realestate","cn":"Үл хөдлөх","f":"oron","n":"Орон сууц","p":"480,000₮","t":"Зуучлал, хөх","dark":0,"m":"plain","g":["show","lead"]},{"c":"realestate","cn":"Үл хөдлөх","f":"barilga","n":"Барилга","p":"500,000₮","t":"Барилга, харанхуй","dark":1,"m":"bold","g":["show","lead"]},{"c":"realestate","cn":"Үл хөдлөх","f":"inter","n":"Интерьер","p":"450,000₮","t":"Интерьер, саарал","dark":0,"m":"elegant","g":["show","lead"]},{"c":"realestate","cn":"Үл хөдлөх","f":"turees","n":"Түрээс","p":"400,000₮","t":"Түрээс, ногоон","dark":0,"m":"plain","g":["show","lead"]},{"c":"realestate","cn":"Үл хөдлөх","f":"gazar","n":"Газар","p":"420,000₮","t":"Газар, хөх ногоон","dark":0,"m":"plain","g":["show","lead"]},{"c":"event","cn":"Арга хэмжээ","f":"hurim","n":"Хурим","p":"450,000₮","t":"Хурим, зэс","dark":0,"m":"elegant","g":["book","show","lead"]},{"c":"event","cn":"Арга хэмжээ","f":"arga","n":"Арга хэмжээ","p":"500,000₮","t":"Эвент, харанхуй","dark":1,"m":"bold","g":["book","show","lead"]},{"c":"event","cn":"Арга хэмжээ","f":"tanhim","n":"Танхим","p":"400,000₮","t":"Танхим, хүрэн","dark":0,"m":"plain","g":["book","show","lead"]},{"c":"event","cn":"Арга хэмжээ","f":"tsetseg","n":"Цэцэг","p":"380,000₮","t":"Цэцэг, ягаан","dark":0,"m":"calm","g":["book","show","lead"]},{"c":"event","cn":"Арга хэмжээ","f":"bayar","n":"Баяр","p":"380,000₮","t":"Баяр, улбар","dark":0,"m":"bold","g":["book","show","lead"]}]</script>
+    <!-- /MATCH:DATA -->
   </div>
 </section>
 
@@ -1530,6 +1597,44 @@ html.js .rv.in{opacity:1;transform:none;}
 </footer>
 
 <!-- ══ БАГЦЫН ХҮСЭЛТ ══ -->
+<!-- ═══ ЗАГВАР СОНГОГЧ ═══ -->
+<div class="mbg" id="findModal">
+  <div class="mbox fbox">
+    <button class="mclose" type="button" onclick="closeFind()" aria-label="Хаах">×</button>
+    <h3>Тохирох загвар олох</h3>
+    <p class="msub" id="fStep">Алхам 1 / 3</p>
+
+    <div id="fq1">
+      <p class="fq-q" id="fq1t">Ямар чиглэлийн бизнес вэ?</p>
+      <p class="fq-h">Нэгийг сонгоно</p>
+      <div class="fopts" id="fo1" role="group" aria-labelledby="fq1t"></div>
+    </div>
+
+    <div id="fq2" hidden>
+      <p class="fq-q" id="fq2t">Сайт юу хийх ёстой вэ?</p>
+      <p class="fq-h">Хэд хэдийг сонгож болно</p>
+      <div class="fopts" id="fo2" role="group" aria-labelledby="fq2t"></div>
+    </div>
+
+    <div id="fq3" hidden>
+      <p class="fq-q" id="fq3t">Ямар төрх таалагдах вэ?</p>
+      <p class="fq-h">Нэгийг сонгоно</p>
+      <div class="fopts" id="fo3" role="group" aria-labelledby="fq3t"></div>
+    </div>
+
+    <div id="fqR" hidden>
+      <p class="fq-q" id="fResT">Танд эдгээр тохирно</p>
+      <p class="fq-h" id="fResH"></p>
+      <div class="fres" id="fRes"></div>
+    </div>
+
+    <div class="frow">
+      <button type="button" class="fback" id="fBack" hidden>← Буцах</button>
+      <button type="button" class="sbtn" id="fNext">Үргэлжлүүлэх →</button>
+    </div>
+  </div>
+</div>
+
 <div class="mbg" id="reqModal">
   <div class="mbox rbox">
     <button class="mclose" onclick="closeRequest()">×</button>
@@ -1733,6 +1838,255 @@ function mailClick(el){
   }
   return true;
 }
+
+// ── ЗАГВАР СОНГОГЧ ───────────────────────────────────────────
+// Тавин загварыг нэг дор тавихаар хүн юу сонгохоо мэдэхгүй.
+// Гурван асуулт асууж, хамгийн ойр гурвыг харуулна.
+//
+// Оноог НУУХГҮЙ: карт бүр дээр яагаад тохирсныг бичнэ. «AI санал
+// болгов» гэж хэлээд далд ажиллуулбал хүн итгэхгүй, засаж ч чадахгүй.
+(function(){
+  var raw = document.getElementById('tplData');
+  var find = document.getElementById('findModal');
+  var btn = document.getElementById('findBtn');
+  if(!raw || !find || !btn) return;
+
+  var TPL;
+  try{ TPL = JSON.parse(raw.textContent); }catch(e){ return; }
+  if(!TPL.length) return;
+
+  var GOALS = [
+    ['sell',  'Бараа зарах',      'Сагс, захиалга, төлбөр'],
+    ['book',  'Цаг захиалуулах',  'Ширээ, өрөө, цаг'],
+    ['show',  'Танилцуулах',      'Үйл ажиллагаа, баг'],
+    ['lead',  'Хүсэлт цуглуулах', 'Холбоо барих маягт'],
+    ['work',  'Ажлаа үзүүлэх',    'Портфолио, цомог'],
+    ['enrol', 'Элсэлт авах',      'Сургалт, бүртгэл']
+  ];
+  // [аяс, хүссэн өнгө (null=хамаагүй), гарчиг, тайлбар, аясын богино нэр]
+  // Аясын нэрийг гарчгаас таслаж авч болохгүй: «Харанхуй, эрч хүчтэй»
+  // гэснээс «харанхуй» гарч ирээд цайвар загварыг харанхуй гэж
+  // худлаа нэрлэж байв.
+  var LOOKS = [
+    ['bold',    1,    'Харанхуй, эрч хүчтэй', 'Тод өнгө, хүчтэй сэтгэгдэл', 'эрч хүчтэй'],
+    ['plain',   0,    'Цайвар, цэгцтэй',      'Тодорхой, чимэггүй',         'цэгцтэй'],
+    ['calm',    0,    'Зөөлөн, найрсаг',      'Дулаан, ойр дотно',          'зөөлөн'],
+    ['elegant', null, 'Дэгжин, нарийн',       'Сериф үсэг, чанарын мэдрэмж','дэгжин']
+  ];
+
+  // cat: null = хариулаагүй, '' = «аль нь ч» гэж зориуд сонгосон.
+  // Хоёуланг нь '' гэвэл цонх нээхэд «Аль нь ч» сонгогдсон харагдаж,
+  // хүн чиглэлээ сонгож болохыг анзаарахгүй өнгөрнө.
+  var A = { cat:null, goals:[], look:null };
+  var step = 1;
+
+  // ── Таалагдсан загварууд ──────────────────────────────────
+  function favs(){
+    try{ return JSON.parse(localStorage.getItem('gs_fav')||'[]'); }catch(e){ return []; }
+  }
+  function toggleFav(key){
+    var a = favs(), i = a.indexOf(key);
+    if(i<0) a.push(key); else a.splice(i,1);
+    try{ localStorage.setItem('gs_fav', JSON.stringify(a)); }catch(e){}
+    return a.indexOf(key) >= 0;
+  }
+
+  // ── Сонголтын товчнууд ────────────────────────────────────
+  function opt(label, sub, pressed){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fopt';
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    b.innerHTML = '<span><b></b><s></s></span>';
+    b.querySelector('b').textContent = label;
+    if(sub) b.querySelector('s').textContent = sub; else b.querySelector('s').remove();
+    return b;
+  }
+
+  function buildQ1(){
+    var box = document.getElementById('fo1');
+    box.textContent = '';
+    var seen = {}, cats = [];
+    TPL.forEach(function(t){ if(!seen[t.c]){ seen[t.c]=1; cats.push([t.c,t.cn]); } });
+    cats.unshift(['', 'Аль нь ч']);
+    cats.forEach(function(c){
+      var b = opt(c[1], '', A.cat === c[0]);
+      b.addEventListener('click', function(){
+        A.cat = c[0];
+        [].forEach.call(box.children, function(x){ x.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true');
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function buildQ2(){
+    var box = document.getElementById('fo2');
+    box.textContent = '';
+    GOALS.forEach(function(g){
+      var b = opt(g[1], g[2], A.goals.indexOf(g[0])>=0);
+      b.addEventListener('click', function(){
+        var i = A.goals.indexOf(g[0]);
+        if(i<0) A.goals.push(g[0]); else A.goals.splice(i,1);
+        b.setAttribute('aria-pressed', i<0 ? 'true':'false');
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function buildQ3(){
+    var box = document.getElementById('fo3');
+    box.textContent = '';
+    LOOKS.forEach(function(l){
+      var b = opt(l[2], l[3], A.look === l);
+      b.addEventListener('click', function(){
+        A.look = l;
+        [].forEach.call(box.children, function(x){ x.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true');
+      });
+      box.appendChild(b);
+    });
+  }
+
+  // ── Оноо ──────────────────────────────────────────────────
+  // Хатуу шүүлтүүр биш: сонгосон чиглэлээс гадна илүү тохирох
+  // загвар байвал түүнийг нуух нь хэрэглэгчид ашиггүй.
+  function score(t){
+    var s = 0, why = [];
+    if(A.cat && t.c === A.cat){ s += 6; why.push(t.cn); }
+    if(A.goals.length){
+      var hit = A.goals.filter(function(g){ return t.g.indexOf(g)>=0; });
+      s += Math.min(hit.length*3, 6);
+      hit.forEach(function(g){
+        GOALS.forEach(function(x){ if(x[0]===g) why.push(x[1].toLowerCase()); });
+      });
+    }
+    if(A.look){
+      if(t.m === A.look[0]){ s += 4; why.push(A.look[4]); }
+      if(A.look[1] !== null && t.dark === A.look[1]){
+        s += 3; why.push(t.dark ? 'харанхуй' : 'цайвар');
+      }
+    }
+    return { s:s, why:why };
+  }
+  function maxScore(){
+    var m = 0;
+    if(A.cat) m += 6;
+    if(A.goals.length) m += Math.min(A.goals.length*3, 6);
+    if(A.look){ m += 4; if(A.look[1] !== null) m += 3; }
+    return m || 1;
+  }
+
+  // ── Үр дүн ────────────────────────────────────────────────
+  function results(){
+    var max = maxScore();
+    var list = TPL.map(function(t){
+      var r = score(t);
+      return { t:t, s:r.s, why:r.why, pct: Math.round(r.s/max*100) };
+    }).sort(function(a,b){ return b.s - a.s; }).slice(0,3);
+
+    var box = document.getElementById('fRes');
+    box.textContent = '';
+    document.getElementById('fResH').textContent =
+      list[0].s === 0 ? 'Сонголт хийгээгүй тул эхний гурвыг харуулав.'
+                      : 'Таны хариултад хамгийн ойр гурав.';
+
+    list.forEach(function(r){
+      var t = r.t, key = t.c + '/' + t.f;
+      var card = document.createElement('div');
+      card.className = 'fcard';
+
+      var img = document.createElement('img');
+      img.src = 'templates/images/pv-' + t.f + '.webp';
+      img.loading = 'lazy';
+      img.alt = t.n + ' — ' + t.cn + ' загвар';
+
+      var mid = document.createElement('div');
+      var n = document.createElement('p'); n.className='fcard-n';
+      n.textContent = t.n + ' · ' + t.p;
+      var m = document.createElement('p'); m.className='fcard-m';
+      m.textContent = r.why.length ? (r.pct + '% тохирч байна — ' + r.why.join(', '))
+                                   : (t.cn + ' · ' + t.t);
+
+      var acts = document.createElement('div'); acts.className='fcard-b';
+
+      var see = document.createElement('a');
+      see.className='go'; see.target='_blank'; see.rel='noopener';
+      see.href = 'templates/' + t.c + '/' + t.f + '.html';
+      see.textContent = 'Үзэх';
+
+      var ord = document.createElement('button');
+      ord.type='button'; ord.textContent='Захиалах';
+      ord.addEventListener('click', function(){ order(t); });
+
+      var fav = document.createElement('button');
+      fav.type='button';
+      fav.setAttribute('aria-pressed', favs().indexOf(key)>=0 ? 'true':'false');
+      fav.textContent = favs().indexOf(key)>=0 ? '♥ Хадгалсан' : '♡ Хадгалах';
+      fav.addEventListener('click', function(){
+        var on = toggleFav(key);
+        fav.setAttribute('aria-pressed', on?'true':'false');
+        fav.textContent = on ? '♥ Хадгалсан' : '♡ Хадгалах';
+      });
+
+      acts.appendChild(see); acts.appendChild(ord); acts.appendChild(fav);
+      mid.appendChild(n); mid.appendChild(m); mid.appendChild(acts);
+      card.appendChild(img); card.appendChild(mid);
+      box.appendChild(card);
+    });
+  }
+
+  // Захиалах — хадгалсан загваруудыг тайлбарт дагуулж явуулна.
+  // Энэ нь ярилцахад шууд хэрэг болно: хүн юу таалсныг харуулна.
+  function order(t){
+    closeFind();
+    var saved = favs().map(function(k){
+      var f = k.split('/')[1], hit = null;
+      TPL.forEach(function(x){ if(x.f === f) hit = x.n; });
+      return hit;
+    }).filter(Boolean);
+
+    setTimeout(function(){
+      openRequest('Бэлэн загвар — ' + t.n, '300,000–500,000₮');
+      if(saved.length > 1){
+        var el = document.getElementById('rBrief');
+        if(el && !el.value) el.value = 'Таалагдсан загварууд: ' + saved.join(', ');
+      }
+    }, 180);
+  }
+
+  // ── Алхам солих ───────────────────────────────────────────
+  var PAGES = ['fq1','fq2','fq3','fqR'];
+  function show(n){
+    step = n;
+    PAGES.forEach(function(id,i){ document.getElementById(id).hidden = (i !== n-1); });
+    document.getElementById('fStep').textContent =
+      n < 4 ? ('Алхам ' + n + ' / 3') : 'Үр дүн';
+    document.getElementById('fBack').hidden = (n === 1);
+    var next = document.getElementById('fNext');
+    next.textContent = n === 3 ? 'Загвар харах →' : n === 4 ? 'Дахин эхлэх' : 'Үргэлжлүүлэх →';
+    if(n === 4) results();
+  }
+
+  document.getElementById('fNext').addEventListener('click', function(){
+    if(step === 4){ A = {cat:null,goals:[],look:null}; buildQ1(); buildQ2(); buildQ3(); show(1); }
+    else show(step + 1);
+  });
+  document.getElementById('fBack').addEventListener('click', function(){
+    if(step > 1) show(step - 1);
+  });
+
+  btn.addEventListener('click', function(){
+    buildQ1(); buildQ2(); buildQ3(); show(1);
+    find.classList.add('open');
+  });
+  find.addEventListener('click', function(e){ if(e.target === find) closeFind(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && find.classList.contains('open')) closeFind();
+  });
+
+  window.closeFind = function(){ find.classList.remove('open'); };
+})();
 
 // ── ХҮСЭЛТИЙН ЦОНХ ───────────────────────────────────────────
 // Карт бүрийн «Хүсэлт илгээх» товч энэ цонхыг нээж, тухайн зүйлийн

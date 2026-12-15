@@ -15,12 +15,14 @@ index.html дотор дараах тэмдэглэгээнүүдийн хоор
     <!-- WALL:TILES --> ... <!-- /WALL:TILES -->
 """
 import io
+import json
 import os
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+DATA = os.path.join(HERE, '_data')
 
 sys.path.insert(0, HERE)
 import importlib.util
@@ -130,8 +132,53 @@ def acc():
 
 def bar(total):
     return (u'      <p class="wall-sum">%d категор · %d загвар</p>\n'
-            u'      <button type="button" class="wchip" id="wallAll" aria-pressed="false">'
-            u'Бүгдийг нээх</button>\n' % (len(CATS), total))
+            u'      <span class="wall-acts">\n'
+            u'        <button type="button" class="wchip wchip-p" id="findBtn">'
+            u'Надад тохирох загвар олох</button>\n'
+            u'        <button type="button" class="wchip" id="wallAll" aria-pressed="false">'
+            u'Бүгдийг нээх</button>\n'
+            u'      </span>\n' % (len(CATS), total))
+
+
+def match_data():
+    """Сонгогчийн өгөгдөл.
+
+    Гурван эх сурвалжийг нэгтгэнэ:
+      CATS         — нэр, үнэ, тайлбар, зураг
+      themes.json  — харанхуй/цайвар (theme-scan.mjs хэмжсэн;
+                     шошгон дахь «Цайвар/Харанхуй» үг бодит
+                     байдалтай таардаггүй тул хэмжилтээр авна)
+      match.json   — зорилго, аяс (нүдээр хэмжигдэхгүй, редакцийн)
+    """
+    themes = json.load(io.open(os.path.join(DATA, 'themes.json'), encoding='utf-8'))
+    match = json.load(io.open(os.path.join(DATA, 'match.json'), encoding='utf-8'))
+    goals, moods = match['goals'], match['moods']
+
+    rows = []
+    for c in CATS:
+        slug = c['slug']
+        for it in c['items']:
+            key = u'%s/%s' % (slug, it['f'])
+            if key not in themes:
+                raise SystemExit('themes.json-д %s байхгүй — theme-scan.mjs ажиллуулна уу' % key)
+            if key not in moods:
+                raise SystemExit('match.json-д %s байхгүй' % key)
+            tags = it['tags'].split(u' · ')
+            rows.append({
+                'c': slug,
+                'cn': SHORT.get(slug, c['name']),
+                'f': it['f'],
+                'n': it['n'],
+                'p': it['p'],
+                't': tags[0] + u', ' + tags[1].lower(),
+                'dark': 1 if themes[key]['dark'] else 0,
+                'm': moods[key],
+                'g': goals[slug],
+            })
+
+    # Таслалын дараах зайг хасч жинг багасгана
+    blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
+    return (u'      <script type="application/json" id="tplData">%s</script>\n' % blob)
 
 
 def between(s, tag, body):
@@ -146,6 +193,7 @@ def main():
     s = io.open(f, encoding='utf-8').read()
     s = between(s, 'WALL:TILES', acc())
     s = between(s, 'WALL:BAR', bar(total))
+    s = between(s, 'MATCH:DATA', match_data())
 
     # Гарчиг ба тоонууд
     head = u'%s загвар, %s категор' % (

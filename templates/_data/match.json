@@ -1,0 +1,94 @@
+{
+ "_tailbar": "Загвар сонгогчийн тааруулах өгөгдөл. Харанхуй/цайвар нь энд БАЙХГҮЙ — түүнийг themes.json-оос хэмжиж авна (theme-scan.mjs). Энд зөвхөн нүдээр хэмжигдэхгүй зүйлс: зорилго ба аяс.",
+
+ "_zorilgo_tailbar": {
+  "sell": "Бараагаа онлайнаар зарах — сагс, захиалга, төлбөр",
+  "book": "Цаг, ширээ, өрөө захиалуулах",
+  "show": "Үйл ажиллагаагаа танилцуулах",
+  "lead": "Хүсэлт, холбоо барих цуглуулах",
+  "work": "Хийсэн ажлаа үзүүлэх",
+  "enrol": "Элсэлт, сургалтын бүртгэл авах"
+ },
+
+ "_ayas_tailbar": {
+  "bold": "Тод, эрч хүчтэй",
+  "calm": "Зөөлөн, найрсаг",
+  "elegant": "Дэгжин, нарийн",
+  "plain": "Цэгцтэй, энгийн"
+ },
+
+ "goals": {
+  "corporate":  ["show", "lead"],
+  "shop":       ["sell", "show"],
+  "restaurant": ["book", "show"],
+  "portfolio":  ["work", "lead"],
+  "education":  ["enrol", "show", "lead"],
+  "health":     ["book", "show", "lead"],
+  "fitness":    ["book", "sell", "show"],
+  "travel":     ["book", "show"],
+  "realestate": ["show", "lead"],
+  "event":      ["book", "show", "lead"]
+ },
+
+ "moods": {
+  "corporate/tulga":      "plain",
+  "corporate/hurd":       "elegant",
+  "corporate/tsamhag":    "bold",
+  "corporate/egnee":      "calm",
+  "corporate/guur":       "elegant",
+
+  "shop/zah":             "bold",
+  "shop/sav":             "plain",
+  "shop/tulhuur":         "bold",
+  "shop/horshoo":         "calm",
+  "shop/torgon":          "elegant",
+
+  "restaurant/guurs":     "elegant",
+  "restaurant/utaa":      "elegant",
+  "restaurant/navch":     "calm",
+  "restaurant/togoo":     "bold",
+  "restaurant/zoolon":    "calm",
+
+  "portfolio/or":         "bold",
+  "portfolio/huudas":     "elegant",
+  "portfolio/zurag":      "elegant",
+  "portfolio/suljee":     "plain",
+  "portfolio/duu":        "bold",
+
+  "education/surah":      "calm",
+  "education/mergejil":   "plain",
+  "education/onlain":     "bold",
+  "education/tsetserleg": "calm",
+  "education/ihsurguuli": "elegant",
+
+  "health/emneleg":       "calm",
+  "health/shud":          "plain",
+  "health/lab":           "plain",
+  "health/setgel":        "calm",
+  "health/emsan":         "plain",
+
+  "fitness/zaal":         "bold",
+  "fitness/yog":          "calm",
+  "fitness/goo":          "elegant",
+  "fitness/spa":          "elegant",
+  "fitness/barber":       "bold",
+
+  "travel/ger":           "calm",
+  "travel/buudal":        "elegant",
+  "travel/ayalal":        "plain",
+  "travel/amralt":        "calm",
+  "travel/agent":         "plain",
+
+  "realestate/oron":      "plain",
+  "realestate/barilga":   "bold",
+  "realestate/inter":     "elegant",
+  "realestate/turees":    "plain",
+  "realestate/gazar":     "plain",
+
+  "event/hurim":          "elegant",
+  "event/arga":           "bold",
+  "event/tanhim":         "plain",
+  "event/tsetseg":        "calm",
+  "event/bayar":          "bold"
+ }
+}
