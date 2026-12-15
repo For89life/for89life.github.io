@@ -502,20 +502,28 @@ html.js .rv.in{opacity:1;transform:none;}
 .mclose{position:absolute;top:.9rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#111;line-height:1;}
 
 /* ADMIN */
-.abg{display:none;position:fixed;inset:0;background:#fff;z-index:500;overflow-y:auto;}
+/* Админ цонх нь цайвар суурьтай атлаа бичвэрийн өнгөө заагаагүй тул
+   гарчиг, тоо, хүснэгт нь сайтын бараан загварын цагаан өнгийг
+   өвлөж, цагаан дээр цагаан болж байв (1.09:1). Үндсэн өнгийг
+   энд нэг удаа тогтоовол бүх удам нь үүнийг авна. */
+.abg{display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:500;overflow-y:auto;}
 .abg.open{display:block;}
 .anav{display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;border-bottom:1.5px solid #111;background:#D6E8F7;position:sticky;top:0;}
 .anav h2{font-size:.95rem;font-weight:800;letter-spacing:-.01em;}
 .abody{padding:2rem;max-width:1100px;margin:0 auto;}
 .alogin{max-width:360px;margin:8vh auto;}
 .alogin h2{font-size:2.5rem;font-weight:900;letter-spacing:-.04em;margin-bottom:.4rem;}
-.alogin p{color:#888;font-size:.85rem;margin-bottom:2rem;}
+.alogin p{color:#5a5a5a;font-size:.85rem;margin-bottom:2rem;}
 .astats{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #111;margin-bottom:1.5rem;}
 .astat{padding:1.4rem;border-right:1.5px solid #111;text-align:center;}
 .astat:last-child{border-right:none;}
 .astat .av{font-size:2rem;font-weight:900;letter-spacing:-.03em;}
-.astat .al{font-size:.72rem;color:#aaa;margin-top:.2rem;}
-.astat .ac{font-size:.72rem;margin-top:.25rem;color:#16a34a;}
+.astat .al{font-size:.72rem;color:#5a5a5a;margin-top:.2rem;}
+.astat .ac{font-size:.72rem;margin-top:.25rem;color:#15803d;}
+/* Цагаан дээр уншигдах тод өнгө — өмнөх #a16207/#16a34a нь
+   жижиг бичвэрт 4.5:1-д хүрэхгүй байв */
+.astat .ac.warn{color:#8a5200;}
+.astat .ac.good{color:#15803d;}
 .atabs{display:flex;border:1.5px solid #111;margin-bottom:1.5rem;overflow:hidden;}
 .atab{padding:.65rem 1.4rem;font-size:.78rem;font-weight:700;cursor:pointer;background:#fff;border:none;border-right:1.5px solid #111;font-family:var(--ff-b);transition:.12s;letter-spacing:.02em;}
 .atab:last-child{border-right:none;}
@@ -527,7 +535,9 @@ html.js .rv.in{opacity:1;transform:none;}
 .is-off{display:none;}
 /* Нэвтрэх алдааны мөр. Байрыг нь урьдчилж эзэлнэ — алдаа гарахад
    товч доошоо үсэрдэггүй. */
-.aerr{margin-top:.75rem;color:#dc2626;font-size:.8rem;min-height:1.2em;}
+/* .alogin p (0,1,1) нь .aerr (0,1,0)-ийг дарж улаан өнгийг нь
+   залгидаг байсан тул тодорхой болгов. */
+.alogin .aerr{margin-top:.75rem;color:#b91c1c;font-size:.8rem;min-height:1.2em;}
 .apane{display:none;}
 .apane.on{display:block;}
 .atable{width:100%;border-collapse:collapse;font-size:.8rem;border:1.5px solid #111;}
@@ -546,6 +556,19 @@ html.js .rv.in{opacity:1;transform:none;}
 @media(max-width:768px){
   .astats{grid-template-columns:1fr 1fr;}
   .astat{border-bottom:1.5px solid #111;}
+  .abody{padding:1.25rem;}
+  /* Хүснэгт 11 баганатай тул нарийн дэлгэцэд багтахгүй. Хуудсыг
+     бүхэлд нь хажуу тийш гулсуулахын оронд зөвхөн хүснэгтийг
+     гулсуулна — статистик, товчнууд байрандаа үлдэнэ. */
+  .apane{overflow-x:auto;}
+  .atable{min-width:620px;}
+}
+@media(max-width:560px){
+  .astats{grid-template-columns:1fr;}
+  .astat{border-right:none;}
+  .astat:last-child{border-bottom:none;}
+  .anav{padding:.9rem 1.25rem;}
+  .anav h2{font-size:.82rem;}
 }
 /* admin panel keeps its light UI */
 .abg .fg label{color:#666;font-size:.68rem;letter-spacing:.07em;}
@@ -1563,12 +1586,12 @@ html.js .rv.in{opacity:1;transform:none;}
         <div class="astat">
           <div class="av" id="sNew">0</div>
           <div class="al">Шинэ</div>
-          <div class="ac" style="color:#a16207;" id="sNewSub"></div>
+          <div class="ac warn" id="sNewSub"></div>
         </div>
         <div class="astat">
           <div class="av" id="sDone">0</div>
           <div class="al">Гэрээ хийсэн</div>
-          <div class="ac" style="color:#16a34a;" id="sDoneSub"></div>
+          <div class="ac good" id="sDoneSub"></div>
         </div>
       </div>
       <!-- ХЭРЭГСЭЛ -->
@@ -1849,7 +1872,11 @@ function renderMessages(){
       +'<td>'+esc(r.pkg||r.service||'—')+'</td>'
       +'<td>'+esc(r.budget||'—')+'</td>'
       +'<td>'+esc(r.referrer||'—')+'</td>'
-      +'<td><select class="status-sel" data-row="'+esc(r.row)+'" onchange="setStatus(this)">'
+      // Дэлгэц уншигчид «сонгох хэрэгсэл» гэж хэлэхээс аль хүсэлтийн
+      // төлөв болохыг мэдэхгүй тул нэрийг нь хавсаргана
+      +'<td><select class="status-sel" data-row="'+esc(r.row)+'"'
+      +' aria-label="'+esc((r.name||'Хүсэлт')+' — төлөв')+'"'
+      +' onchange="setStatus(this)">'
       + STATUSES.map(function(s){
           return '<option'+(r.status===s?' selected':'')+'>'+esc(s)+'</option>';
         }).join('')
