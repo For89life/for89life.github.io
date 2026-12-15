@@ -1612,8 +1612,17 @@ html.js .rv.in{opacity:1;transform:none;}
 // ЧУХАЛ: түлхүүр хоосон эсвэл илгээлт амжилтгүй бол хэрэглэгчид
 // «хүлээн авлаа» гэж ХЭЛЭХГҮЙ. Өмнө нь хэлдэг байсан тул жинхэнэ
 // үйлчлүүлэгч хариу хүлээж, бидэнд юу ч ирдэггүй байв.
+// Хоёр зам зэрэг явна:
+//   key   — Web3Forms. Имэйл мэдэгдэл ирнэ. Сард 250 хүртэл үнэгүй.
+//   sheet — Google Apps Script. Хүсэлтийг хүснэгтэд мөр болгон бүртгэнэ.
+// Нэг нь унасан ч нөгөө нь хүсэлтийг аварна. Хоёулаа унасан үед л
+// хэрэглэгчид алдаа харуулна.
 var FORM = {
   key: '6f402b4d-b778-44ca-90a5-a5b59ed5b682', // Web3Forms access key (олон нийтэд ил байдаг нь зохиомжийн дагуу)
+  // Apps Script-ийг deploy хийсний дараа гарах /exec хаягийг энд тавина.
+  // Заавар: google-sheet/ТОХИРУУЛГА.md
+  sheet: '',
+  token: 'gerelt-2026',      // Code.gs доторх TOKEN-той ижил байх ёстой
   subject: 'Gerelt Solutions — шинэ хүсэлт',
   fallback: { phone: '+976 7210-0262', mail: 'gereltsolutions01@gmail.com' }
 };
@@ -1642,6 +1651,33 @@ async function sendToForm(p){
     });
     var d = await r.json().catch(function(){ return {}; });
     return r.ok && d.success === true;
+  }catch(e){ return false; }
+}
+
+// Google Sheet рүү бүртгэнэ. Апп скрипт OPTIONS хүсэлтэд
+// хариу өгдөггүй тул Content-Type-ийг text/plain болгож preflight-гүй
+// энгийн хүсэлт болгоно — application/json илгээвэл CORS-д унана.
+async function sendToSheet(p){
+  if (!FORM.sheet) return false;
+  try{
+    var r = await fetch(FORM.sheet, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        token: FORM.token,
+        name: p.name || '',
+        contact: p.contact || '',
+        pkg: p.pkg || '',
+        service: p.service || '',
+        budget: p.budget || '',
+        message: p.message || '',
+        page: location.href,
+        referrer: document.referrer || '',
+        botcheck: ''               // спам шүүлтүүр
+      })
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    return r.ok && d.ok === true;
   }catch(e){ return false; }
 }
 
@@ -1698,11 +1734,19 @@ async function submitRequest(){
   const label=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='Илгээж байна…';}
 
-  const ok=await sendToForm({type:'Багцын хүсэлт — '+_reqPkg,name,contact,service,budget,message:brief});
+  // Хоёуланг нь зэрэг илгээнэ — нийт хүлээх хугацаа нэгийнхтэй тэнцүү
+  const payload={type:'Багцын хүсэлт — '+_reqPkg,pkg:_reqPkg,name,contact,service,budget,message:brief};
+  const [okMail,okSheet]=await Promise.all([sendToForm(payload),sendToSheet(payload)]);
 
   if(btn){btn.disabled=false;btn.textContent=label;}
 
-  if(ok){
+  // Аль нэг нь амжилттай бол хүсэлт бидэнд хүрсэн гэсэн үг.
+  // Нөгөөх нь унасныг консолд бичиж үлдээнэ — чимээгүй эвдрэхээс сэргийлнэ.
+  if(!okMail) console.warn('Web3Forms илгээлт амжилтгүй — имэйл ирэхгүй');
+  if(FORM.sheet && !okSheet) console.warn('Google Sheet бүртгэл амжилтгүй — мөр нэмэгдээгүй');
+  if(!FORM.sheet) console.warn('FORM.sheet хоосон — бүртгэлийн сан холбогдоогүй');
+
+  if(okMail||okSheet){
     document.getElementById('rName').value='';
     document.getElementById('rContact').value='';
     document.getElementById('rBrief').value='';
