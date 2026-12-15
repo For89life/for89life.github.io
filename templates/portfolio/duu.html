@@ -50,6 +50,12 @@ h1,h2,h3{font-family:var(--ff-h);font-weight:800;line-height:1.06;letter-spacing
 .gs-in{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;padding:.65rem var(--pad);max-width:1140px;margin:0 auto;}
 .gs b{font-weight:600;} .gs .sp{color:#83848C;}
 .gs a{margin-left:auto;display:inline-flex;align-items:center;min-height:36px;padding:0 1rem;border-radius:999px;background:#FEC43A;color:#0A0A0B;font-weight:600;font-size:12.5px;}
+/* Хоёр холбоос: эхнийх нь баруун тийш түлхэнэ, дараагийнх нь хажууд нь зогсоно */
+.gs a~a{margin-left:0;}
+/* Хоёрдогч холбоос — шар нь зөвхөн захиалах товчинд үлдэнэ */
+.gs .gs2{background:none;color:#F5F5F3;border:1px solid rgba(245,245,243,.38);font-weight:500;}
+@media(max-width:620px){.gs a{margin-left:0;}.gs-in{gap:.55rem;}}
+
 .gs a:hover{background:#FFD468;}
 
 .nav{position:sticky;top:0;z-index:100;background:rgba(8,9,12,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
@@ -155,7 +161,8 @@ h1,h2,h3{font-family:var(--ff-h);font-weight:800;line-height:1.06;letter-spacing
 
 <div class="gs"><div class="gs-in">
   <span><b>Gerelt Solutions</b> <span class="sp">·</span> Бэлэн загвар — <b>Дуу</b></span>
-  <a href="../portfolio/index.html">Бусад загвар үзэх →</a>
+  <a class="gs2" href="../portfolio/index.html">Бусад загвар үзэх →</a>
+  <a href="https://gerelt-solutuions.com/?zagvar=%D0%94%D1%83%D1%83">Энэ загварыг захиалах →</a>
 </div></div>
 
 <header class="nav"><div class="wrap nav-in">

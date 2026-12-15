@@ -1751,6 +1751,30 @@ function openRequest(pkg,budget){
 }
 function closeRequest(){document.getElementById('reqModal').classList.remove('open');}
 
+// ── ЗАГВАРЫН ХУУДСААС ИРСЭН ЗАХИАЛГА ─────────────────────────
+// Загвар бүрийн дээд мөрний «Энэ загварыг захиалах» нь энд
+// ?zagvar=<нэр> гэж авчирна. Өмнө нь зүгээр #templates руу
+// үсэрдэг байсан тул аль загварыг хүссэн нь алга болдог байв.
+// Одоо маягт нээгдээд, хүснэгтийн «Багц» баганад
+// «Бэлэн загвар — Тулга» гэж бууна.
+(function(){
+  var z;
+  try{ z = new URLSearchParams(location.search).get('zagvar'); }catch(e){ return; }
+  if(!z) return;
+  z = z.replace(/[<>]/g,'').trim().slice(0,60);   // хэт урт, сэжигтэйг таслана
+  if(!z) return;
+
+  // Хаягийг цэвэрлэнэ — сэргээх, хуваалцахад дахин нээгдэхгүй
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+
+  function open(){ openRequest('Бэлэн загвар — ' + z, '300,000–500,000₮'); }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(open,350); });
+  }else{
+    setTimeout(open,350);
+  }
+})();
+
 async function submitRequest(){
   const name=document.getElementById('rName').value.trim();
   const contact=document.getElementById('rContact').value.trim();
