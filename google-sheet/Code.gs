@@ -203,8 +203,13 @@ function initHeader_(sh) {
 }
 
 
+// Зөвхөн getUrl() буцаавал хүснэгтийн ХАМГИЙН ЭХНИЙ таб нээгддэг.
+// Тэр нь Google-ийн үүсгэсэн хоосон Sheet1 байдаг тул «хүснэгт хоосон
+// байна» гэсэн сэтгэгдэл төрүүлнэ. gid нэмж яг Хүсэлтүүд таб руу
+// чиглүүлнэ.
 function ssUrl_() {
-  return SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  return SpreadsheetApp.getActiveSpreadsheet().getUrl()
+       + '#gid=' + sheet_().getSheetId();
 }
 
 
