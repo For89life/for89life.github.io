@@ -394,6 +394,12 @@ h1,h2,h3{font-family:var(--ff-d);font-weight:600;letter-spacing:-.025em;line-hei
 .cta h2{margin-bottom:var(--s3);}
 .cta .lead{margin:0 auto;}
 .cta .btn-row{justify-content:center;}
+/* Хаягийг ил бичнэ. mailto: нь шуудангийн програм тохируулаагүй
+   компьютер дээр юу ч хийдэггүй, санах ойд хуулах нь зөвшөөрөлгүй
+   бол бүтдэггүй. Ил бичсэн хаяг хоёуланг нь орлоно. */
+.cta-mail{margin-top:var(--s3);font-size:13.5px;color:var(--mut);}
+.cta-mail a{color:var(--acc);border-bottom:1px solid transparent;}
+.cta-mail a:hover{border-bottom-color:var(--acc);}
 
 /* ═══ ХӨЛ ═════════════════════════════════════════════════════ */
 .foot{
@@ -1480,8 +1486,10 @@ html.js .rv.in{opacity:1;transform:none;}
     <p class="lead">Товч бичсэн ч болно. Хоёр ажлын өдөрт багтаан холбогдож, хүрээ, хугацаа, үнийг тодруулна.</p>
     <div class="btn-row">
       <button class="btn btn-p" onclick="openRequest('Үнийн санал','Хараахан тодорхойгүй')">Үнийн санал авах</button>
-      <a class="btn btn-s" href="mailto:gereltsolutions01@gmail.com">Имэйл илгээх</a>
+      <a class="btn btn-s" href="mailto:gereltsolutions01@gmail.com" onclick="return mailClick(this)">Имэйл илгээх</a>
     </div>
+    <p class="cta-mail">Эсвэл шууд бичнэ үү —
+      <a href="mailto:gereltsolutions01@gmail.com">gereltsolutions01@gmail.com</a></p>
   </div>
 </section>
 
@@ -1695,6 +1703,33 @@ async function sendToSheet(p){
 }
 
 
+
+// ── ИМЭЙЛ ИЛГЭЭХ ТОВЧ ────────────────────────────────────────
+// mailto: нь шуудангийн програм тохируулаагүй компьютер дээр
+// ЧИМЭЭГҮЙ юу ч хийдэггүй — алдаа ч гарахгүй, цонх ч нээгдэхгүй.
+// Gmail-ийг хөтчөөрөө хэрэглэдэг хүнд яг ингэж харагдана.
+// Тиймээс дарах бүрд хаягийг түр санах ойд хуулж, баталгаа харуулна.
+// mailto-г зогсоохгүй: шуудангийн програмтай хүнд хэвээр ажиллана.
+function mailClick(el){
+  var addr = FORM.fallback.mail;
+  if(!el.dataset.label) el.dataset.label = el.textContent;
+
+  function show(msg){
+    el.textContent = msg;
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.textContent = el.dataset.label; }, 2600);
+  }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(addr).then(
+      function(){ show('Хаяг хуулагдлаа ✓'); },
+      function(){ show(addr); }      // зөвшөөрөл өгөөгүй бол ил харуулна
+    );
+  }else{
+    show(addr);                      // хуучин хөтөч
+  }
+  return true;
+}
 
 // ── ХҮСЭЛТИЙН ЦОНХ ───────────────────────────────────────────
 // Карт бүрийн «Хүсэлт илгээх» товч энэ цонхыг нээж, тухайн зүйлийн
