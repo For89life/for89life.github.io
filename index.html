@@ -1631,9 +1631,10 @@ html.js .rv.in{opacity:1;transform:none;}
 // хэрэглэгчид алдаа харуулна.
 var FORM = {
   key: '6f402b4d-b778-44ca-90a5-a5b59ed5b682', // Web3Forms access key (олон нийтэд ил байдаг нь зохиомжийн дагуу)
-  // Apps Script-ийг deploy хийсний дараа гарах /exec хаягийг энд тавина.
+  // Apps Script-ийн /exec хаяг. Олон нийтэд ил байх нь зохиомжийн дагуу
+  // — нууцлалыг token биш, серверийн ADMIN_PASS хариуцна.
   // Заавар: google-sheet/ТОХИРУУЛГА.md
-  sheet: '',
+  sheet: 'https://script.google.com/macros/s/AKfycbyz5p_N6rw0Ym7RXn0McuNAa-qFo-K7d5ubq4PhtNsApEAOMmXilbwtemR2bpcvguk/exec',
   token: 'gerelt-2026',      // Code.gs доторх TOKEN-той ижил байх ёстой
   subject: 'Gerelt Solutions — шинэ хүсэлт',
   fallback: { phone: '+976 7210-0262', mail: 'gereltsolutions01@gmail.com' }
