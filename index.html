@@ -588,7 +588,18 @@ html.js .rv.in{opacity:1;transform:none;}
 .mbg{overflow-y:auto;padding:1.2rem 0;}
 .rbox{max-width:430px;max-height:92vh;overflow-y:auto;}
 .rbox .msub{margin-bottom:1.5rem;}
-.rbox .sbtn{margin-top:.4rem;}
+.rbox .sbtn{margin-top:.75rem;width:100%}
+#receipt p,#paymentSettings p{margin:.75rem 0;font-size:.93rem;line-height:1.55}
+#paymentSettings{border:1px solid #bbb;padding:0 1rem;margin-bottom:1.5rem}
+#paymentSettings summary{cursor:pointer;padding:1rem 0;font-weight:600}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.5rem;padding-bottom:1rem}
+.pay-grid .btn{margin-bottom:.5rem}
+#customerQR,#previewQR{text-align:center;overflow-wrap:anywhere}
+#customerQR img,#previewQR img{display:block;width:min(100%,224px);margin:1rem auto}
+#previewQR a{display:inline-block;padding:.75rem;color:inherit;text-decoration:underline}
+#ap-messages{overflow-x:auto}
+.atable details{max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere}
+.atable summary{cursor:pointer;text-decoration:underline}
 .mbox h3{font-weight:500!important;letter-spacing:-.02em;}
 .mbox .msub{color:var(--dim)!important;}
 /* .mclose нь color:#111 — цайвар цонхны үеийн үлдэгдэл. Цонх
@@ -1637,7 +1648,8 @@ html.js .rv.in{opacity:1;transform:none;}
 
 <div class="mbg" id="reqModal">
   <div class="mbox rbox">
-    <button class="mclose" onclick="closeRequest()">×</button>
+    <button class="mclose" aria-label="Хаах" onclick="closeRequest()">×</button>
+    <div id="orderFields">
     <h3>Хүсэлт илгээх</h3>
     <p class="msub" id="rPkg">Багц</p>
     <div class="fg"><label for="rName">Нэр / байгууллага</label><input id="rName" type="text" placeholder="Таны нэр"></div>
@@ -1666,6 +1678,18 @@ html.js .rv.in{opacity:1;transform:none;}
     </div>
     <div class="fg"><label for="rBrief">Товч тайлбар</label><textarea id="rBrief" placeholder="Ямар зорилготой, хэзээ хүртэл шаардлагатай вэ?"></textarea></div>
     <button class="sbtn" style="width:100%;" onclick="submitRequest()">Илгээх →</button>
+    </div>
+    <section id="receipt" hidden>
+      <h3 tabindex="-1">Захиалга бүртгэгдлээ</h3>
+      <p class="msub">Ажлын нэг өдрийн дотор тантай холбогдоно.</p>
+      <p id="orderCode"></p>
+      <div id="transfer" hidden>
+        <p>Үнийн дүнг бидэнтэй тохирсны дараа шилжүүлнэ үү. Гүйлгээний утгад захиалгын кодоо бичээрэй.</p>
+        <div id="customerQR"></div>
+        <button class="sbtn" type="button" onclick="copyAccount(this)">Дансны дугаар хуулах</button>
+      </div>
+      <button class="sbtn" type="button" onclick="closeRequest()">Хаах</button>
+    </section>
   </div>
 </div>
 
@@ -1710,6 +1734,23 @@ html.js .rv.in{opacity:1;transform:none;}
           <div class="ac good" id="sDoneSub"></div>
         </div>
       </div>
+      <details id="paymentSettings">
+        <summary>Төлбөр хүлээн авах данс ба QR</summary>
+        <div class="pay-grid">
+          <form id="bankForm">
+            <div class="fg"><label for="bankName">Банк</label><input id="bankName" maxlength="80" required></div>
+            <div class="fg"><label for="bankOwner">Хүлээн авагч</label><input id="bankOwner" maxlength="120" required></div>
+            <div class="fg"><label for="bankAccount">Дансны дугаар эсвэл IBAN</label><input id="bankAccount" maxlength="50" required autocomplete="off"></div>
+            <button class="btn dark">Хадгалах</button>
+            <button class="btn" id="removeBank" type="button">Дансыг нуух</button>
+            <p id="bankNote" role="status"></p>
+          </form>
+          <div>
+            <p>QR нь зөвхөн дансны дугаарыг агуулна. Хадгалахын өмнө камераар уншуулж шалгаарай.</p>
+            <div id="previewQR"></div>
+          </div>
+        </div>
+      </details>
       <!-- ХЭРЭГСЭЛ -->
       <div class="atabs abar">
         <button class="atab on" type="button" onclick="loadLeads()">↻ Шинэчлэх</button>
@@ -1732,56 +1773,18 @@ html.js .rv.in{opacity:1;transform:none;}
 </div>
 
 
+<script src="vendor/qrcode.js"></script>
+<script src="account-qr.js"></script>
+<script src="orders.js"></script>
 <script>
-// ── ХҮСЭЛТ ХҮЛЭЭН АВАГЧ (Web3Forms) ─────────────
-// Захиалгын маягт энд илгээгдэж, доорх имэйл рүү шууд ирнэ.
-// Түлхүүр авах: web3forms.com → имэйлээ оруулна (бүртгэл хэрэггүй).
-//
-// ЧУХАЛ: түлхүүр хоосон эсвэл илгээлт амжилтгүй бол хэрэглэгчид
-// «хүлээн авлаа» гэж ХЭЛЭХГҮЙ. Өмнө нь хэлдэг байсан тул жинхэнэ
-// үйлчлүүлэгч хариу хүлээж, бидэнд юу ч ирдэггүй байв.
-// Хоёр зам зэрэг явна:
-//   key   — Web3Forms. Имэйл мэдэгдэл ирнэ. Сард 250 хүртэл үнэгүй.
-//   sheet — Google Apps Script. Хүсэлтийг хүснэгтэд мөр болгон бүртгэнэ.
-// Нэг нь унасан ч нөгөө нь хүсэлтийг аварна. Хоёулаа унасан үед л
-// хэрэглэгчид алдаа харуулна.
 var FORM = {
-  key: '6f402b4d-b778-44ca-90a5-a5b59ed5b682', // Web3Forms access key (олон нийтэд ил байдаг нь зохиомжийн дагуу)
   // Apps Script-ийн /exec хаяг. Олон нийтэд ил байх нь зохиомжийн дагуу
   // — нууцлалыг token биш, серверийн ADMIN_PASS хариуцна.
   // Заавар: google-sheet/ТОХИРУУЛГА.md
   sheet: 'https://script.google.com/macros/s/AKfycbyz5p_N6rw0Ym7RXn0McuNAa-qFo-K7d5ubq4PhtNsApEAOMmXilbwtemR2bpcvguk/exec',
   token: 'gerelt-2026',      // Code.gs доторх TOKEN-той ижил байх ёстой
-  subject: 'Gerelt Solutions — шинэ хүсэлт',
   fallback: { phone: '+976 7210-0262', mail: 'gereltsolutions01@gmail.com' }
 };
-
-// Амжилттай эсэхийг буцаана. Сүлжээ тасарсан, түлхүүр буруу,
-// серверээс алдаа ирсэн — бүгд false.
-async function sendToForm(p){
-  if (!FORM.key) return false;
-  try{
-    var r = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: FORM.key,
-        subject: FORM.subject,
-        from_name: p.name || 'Нэргүй',
-        'Төрөл': p.type || '',
-        'Нэр': p.name || '',
-        'Холбоо барих': p.contact || '',
-        'Үйлчилгээ': p.service || '',
-        'Төсөв': p.budget || '',
-        'Тайлбар': p.message || '',
-        'Илгээсэн хуудас': location.href,
-        botcheck: ''                 // спам шүүлтүүр
-      })
-    });
-    var d = await r.json().catch(function(){ return {}; });
-    return r.ok && d.success === true;
-  }catch(e){ return false; }
-}
 
 // Google Sheet рүү бүртгэнэ. Апп скрипт OPTIONS хүсэлтэд
 // хариу өгдөггүй тул Content-Type-ийг text/plain болгож preflight-гүй
@@ -1793,7 +1796,7 @@ async function sendToSheet(p){
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        token: FORM.token,
+        token: FORM.token, serverMail: true,
         name: p.name || '',
         contact: p.contact || '',
         pkg: p.pkg || '',
@@ -1806,7 +1809,7 @@ async function sendToSheet(p){
       })
     });
     var d = await r.json().catch(function(){ return {}; });
-    return r.ok && d.ok === true;
+    return r.ok && d.ok === true ? d : false;
   }catch(e){ return false; }
 }
 
@@ -2093,6 +2096,9 @@ function mailClick(el){
 // нэрийг гарчигт, үнийг нь Төсөв сонголтод урьдчилан тавина.
 let _reqPkg='';
 function openRequest(pkg,budget){
+  if(document.querySelector('#orderFields .sbtn').disabled) return;
+  document.getElementById('orderFields').hidden=false;
+  document.getElementById('receipt').hidden=true;
   _reqPkg=pkg;
   document.getElementById('rPkg').textContent=pkg;
   // Үнийг Төсөв сонголтод урьдчилан тааруулна (аль хэдийн ₮-тэй ирнэ)
@@ -2144,24 +2150,14 @@ async function submitRequest(){
   const label=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='Илгээж байна…';}
 
-  // Хоёуланг нь зэрэг илгээнэ — нийт хүлээх хугацаа нэгийнхтэй тэнцүү
-  const payload={type:'Багцын хүсэлт — '+_reqPkg,pkg:_reqPkg,name,contact,service,budget,message:brief};
-  const [okMail,okSheet]=await Promise.all([sendToForm(payload),sendToSheet(payload)]);
-
+  const order=await sendToSheet({pkg:_reqPkg,name,contact,service,budget,message:brief});
   if(btn){btn.disabled=false;btn.textContent=label;}
 
-  // Аль нэг нь амжилттай бол хүсэлт бидэнд хүрсэн гэсэн үг.
-  // Нөгөөх нь унасныг консолд бичиж үлдээнэ — чимээгүй эвдрэхээс сэргийлнэ.
-  if(!okMail) console.warn('Web3Forms илгээлт амжилтгүй — имэйл ирэхгүй');
-  if(FORM.sheet && !okSheet) console.warn('Google Sheet бүртгэл амжилтгүй — мөр нэмэгдээгүй');
-  if(!FORM.sheet) console.warn('FORM.sheet хоосон — бүртгэлийн сан холбогдоогүй');
-
-  if(okMail||okSheet){
+  if(order){
     document.getElementById('rName').value='';
     document.getElementById('rContact').value='';
     document.getElementById('rBrief').value='';
-    closeRequest();
-    setTimeout(()=>alert('✅ Таны хүсэлт хүлээн авлаа!\n\nАжлын нэг өдрийн дотор холбоо барина.'),150);
+    showReceipt(order);
   }else{
     // Хуурахгүй. Юу болсныг хэлж, өөр зам санал болгоно.
     alert('⚠ Хүсэлтийг илгээж чадсангүй.\n\nСүлжээгээ шалгаад дахин оролдоно уу, эсвэл шууд холбогдоорой:\n' + FORM.fallback.phone + '\n' + FORM.fallback.mail + '\n\nБөглөсөн мэдээлэл тань хэвээр байна.');
@@ -2180,12 +2176,9 @@ async function submitRequest(){
 var ADMIN = { rows: [], total: 0 };
 var STATUSES = ['Шинэ','Холбогдсон','Санал илгээсэн','Гэрээ хийсэн','Татгалзсан'];
 
-// Нууц үгийг sessionStorage-д барина: хуудас дахин ачаалахад
-// нэвтэрсэн хэвээр, хөтчөө хаахад арилна.
-function adminPass(){ try{ return sessionStorage.getItem('gs_admin')||''; }catch(e){ return ''; } }
-function setAdminPass(v){
-  try{ v ? sessionStorage.setItem('gs_admin',v) : sessionStorage.removeItem('gs_admin'); }catch(e){}
-}
+let currentPass='';
+function adminPass(){ return currentPass; }
+function setAdminPass(v){ currentPass=v; }
 
 // HTML-д шууд оруулахын өмнө заавал дамжуулна. Үгүй бол нэрийнхээ
 // оронд код бичиж илгээсэн хүн ТАНЫ хөтөч дээр түүнийг ажиллуулна.
@@ -2214,6 +2207,10 @@ function openAdmin(){
 
 function closeAdmin(){
   document.getElementById('adminBg').classList.remove('open');
+  setAdminPass('');
+  ADMIN.rows=[];
+  document.getElementById('messagesBody').replaceChildren();
+  loadBank(null);
   showLogin();
 }
 
@@ -2232,12 +2229,15 @@ async function doLogin(){
   setAdminPass(pass);
   adminErr('Шалгаж байна…');
   var ok=await loadLeads();
-  if(!ok) setAdminPass('');             // буруу байсан тул санахгүй
+  if(ok===false && pass===adminPass()) setAdminPass('');             // буруу байсан тул санахгүй
 }
 
 // Амжилттай эсэхийг буцаана
 async function loadLeads(){
+  var pass=adminPass();
   var d=await adminApi('list');
+  if(!pass || pass!==adminPass()) return;
+
   if(!d.ok){
     // showLogin() алдааны мөрийг цэвэрлэдэг тул энд гараар сольно
     document.getElementById('aLogin').style.display='block';
@@ -2245,6 +2245,8 @@ async function loadLeads(){
     adminErr(d.err||'Нэвтэрч чадсангүй');
     return false;
   }
+  document.getElementById('aP').value='';
+  loadBank(d.payment);
   ADMIN.rows=d.rows||[];
   ADMIN.total=d.total||ADMIN.rows.length;
   document.getElementById('aLogin').style.display='none';
@@ -2283,9 +2285,10 @@ function renderMessages(){
     var href=r.phone ? 'tel:'+r.phone.replace(/[^+0-9]/g,'')
            : r.email ? 'mailto:'+r.email : '';
     return '<tr>'
-      +'<td style="white-space:nowrap;">'+esc(r.date)+'</td>'
-      +'<td style="font-weight:600;" title="'+esc(r.message)+'">'+esc(r.name||'—')+'</td>'
-      +'<td>'+(href?'<a href="'+esc(href)+'">'+esc(contact)+'</a>':'—')+'</td>'
+      +'<td style="white-space:nowrap;">'+esc(r.date)+'<br>'+esc(r.id ? '#'+r.id : '')+'</td>'
+      +'<td style="font-weight:600;"">'+esc(r.name||'—')
+      +(r.message?'<details><summary>Тайлбар</summary>'+esc(r.message)+'</details>':'')+'</td>'
+      +'<td>'+(href?'<a href="'+esc(href)+'">'+esc(contact)+'</a>':'—')+(r.mail?'<br>Имэйл · '+esc(r.mail):'')+'</td>'
       +'<td>'+esc(r.pkg||r.service||'—')+'</td>'
       +'<td>'+esc(r.budget||'—')+'</td>'
       +'<td>'+esc(r.referrer||'—')+'</td>'
@@ -2309,7 +2312,7 @@ async function setStatus(sel){
   var prev=rec?rec.status:'Шинэ';
 
   sel.disabled=true;
-  var d=await adminApi('status',{row:row,status:want});
+  var d=await adminApi('status',{row:row,id:rec && rec.id,status:want});
   sel.disabled=false;
 
   if(d.ok){

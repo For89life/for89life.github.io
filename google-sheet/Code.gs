@@ -1,22 +1,4 @@
-/**
- * Gerelt Solutions — хүсэлтийн бүртгэлийн сан ба админ API
- *
- * Гурван үйлдэл:
- *   lead   — сайтын маягтаас ирсэн хүсэлтийг хүснэгтэд бүртгэнэ
- *   list   — админ панел руу хүсэлтүүдийг буцаана (нууц үг шаардана)
- *   status — хүсэлтийн төлвийг солино (нууц үг шаардана)
- *
- * НУУЦ ҮГ КОДОНД БАЙХГҮЙ. Script Properties дотор ADMIN_PASS нэртэй
- * хадгална — тэр нь Google-ийн сервер дээр, зөвхөн таны бүртгэлд
- * харагдана. Статик сайт нууцаа хадгалж чаддаггүй тул нууц үгийг
- * шалгах ажлыг заавал энд, сервер дээр хийнэ.
- *
- * Имэйл мэдэгдлийг Web3Forms хариуцдаг тул энд имэйл явуулахгүй —
- * тэгэхгүй бол хүсэлт болгонд хоёр имэйл ирнэ. Web3Forms-оос
- * татгалзвал доорх notify_() функцийн тайлбарыг авч идэвхжүүлнэ.
- *
- * Тохируулах заавар: google-sheet/ТОХИРУУЛГА.md
- */
+// Gerelt Solutions — Захиалга, имэйл, төлбөрийн QR. Тохиргоог ТОХИРУУЛГА.md файлаас үзнэ үү.
 
 // Сайтын JS дотор ижил утга байх ёстой. Энэ нь жинхэнэ нууцлал БИШ —
 // код нь олон нийтэд ил. Зөвхөн хаягийг санамсаргүй олсон бот
@@ -46,13 +28,14 @@ function doPost(e) {
     var p = JSON.parse(e.postData.contents);
     var action = p.action || 'lead';
 
+    if (action === 'payment') return savePayment_(p);
     if (action === 'list')   return handleList_(p);
     if (action === 'status') return handleStatus_(p);
     if (action === 'lead')   return handleLead_(p);
 
     return json_({ ok: false, err: 'үйлдэл танигдсангүй' });
   } catch (err) {
-    return json_({ ok: false, err: String(err) });
+    return json_({ ok: false, err: 'Серверийн алдаа' });
   }
 }
 
@@ -75,27 +58,49 @@ function handleLead_(p) {
 
   var name = cut_(p.name);
   var contact = cut_(p.contact);
-  if (!name && !contact) return json_({ ok: false, err: 'blank' });
+  if (!name || !contact) return json_({ ok: false, err: 'blank' });
 
   var isMail = contact.indexOf('@') !== -1;
-  var sh = sheet_();
+  var id = Utilities.getUuid().slice(0, 8).toUpperCase();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  var sh, row;
+  try {
+    sh = sheet_();
+    if (!sh.getRange(1, 12).getValue()) {
+      sh.getRange(1, 12, 1, 2).setValues([['Захиалгын код', 'Мэдэгдэл']]);
+    }
+    row = sh.getLastRow() + 1;
+    var fields = [name, isMail ? '' : contact, isMail ? contact : '',
+      cut_(p.pkg), cut_(p.service), cut_(p.budget), cut_(p.message, 4000),
+      cut_(p.page, 500), cut_(p.referrer, 500) || 'Шууд'];
+    // Google Sheets томьёо болон утасны дугаар болгон хувиргахаас хамгаална.
+    sh.getRange(row, 2, 1, 12).setNumberFormat('@');
+    sh.getRange(row, 1, 1, 13).setValues([[new Date()].concat(
+      fields.map(function(v) { return /^[=+@'-]/.test(v) ? "'" + v : v; }),
+      ['Шинэ', id, 'Хүлээгдэж байна'])]);
+    sh.getRange(row, 1).setNumberFormat('yyyy-MM-dd HH:mm');
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
 
-  sh.appendRow([
-    new Date(),
-    name,
-    isMail ? '' : contact,
-    isMail ? contact : '',
-    cut_(p.pkg),
-    cut_(p.service),
-    cut_(p.budget),
-    cut_(p.message, 4000),
-    cut_(p.page, 500),
-    cut_(p.referrer, 500) || 'Шууд',
-    'Шинэ'
-  ]);
-  sh.getRange(sh.getLastRow(), 1).setNumberFormat('yyyy-MM-dd HH:mm');
-
-  return json_({ ok: true });
+  // Хуучин сайт өөрөө Web3Forms руу илгээдэг.
+  var mail = 'Web3Forms';
+  if (p.serverMail) {
+    try {
+      notify_(p, id);
+      mail = 'Илгээсэн';
+    } catch (err) {
+      mail = 'Илгээж чадсангүй';
+    }
+  }
+  var payment = null;
+  try {
+    if (sh.getRange(row, 12).getValue() === id) sh.getRange(row, 13).setValue(mail);
+    payment = payment_();
+  } catch (err) { console.warn('Захиалгын нэмэлт мэдээллийг уншиж чадсангүй'); }
+  return json_({ok:true, id:id, mail:mail, payment:payment});
 }
 
 
@@ -107,11 +112,11 @@ function handleList_(p) {
 
   var sh = sheet_();
   var last = sh.getLastRow();
-  if (last < 2) return json_({ ok: true, rows: [], total: 0, url: ssUrl_() });
+  if (last < 2) return json_({ ok: true, rows: [], total: 0, url: ssUrl_(), payment: payment_() });
 
   var n = Math.min(last - 1, MAX_ROWS);
   var start = last - n + 1;
-  var vals = sh.getRange(start, 1, n, HEADERS.length).getValues();
+  var vals = sh.getRange(start, 1, n, 13).getValues();
 
   // Шинэ нь эхэндээ байхаар эргүүлнэ
   var rows = [];
@@ -128,11 +133,11 @@ function handleList_(p) {
       budget: String(v[6]),
       message: String(v[7]),
       referrer: String(v[9]),
-      status: String(v[10])
+      status: String(v[10]), id: String(v[11]), mail: String(v[12])
     });
   }
 
-  return json_({ ok: true, rows: rows, total: last - 1, url: ssUrl_() });
+  return json_({ ok: true, rows: rows, total: last - 1, url: ssUrl_(), payment: payment_() });
 }
 
 
@@ -148,6 +153,9 @@ function handleStatus_(p) {
   if (!(row >= 2 && row <= sh.getLastRow())) return json_({ ok: false, err: 'мөр буруу' });
   if (STATUSES.indexOf(p.status) === -1) return json_({ ok: false, err: 'төлөв буруу' });
 
+  if (p.id && sh.getRange(row, 12).getValue() !== p.id) {
+    return json_({ok:false, err:'Жагсаалтыг шинэчилнэ үү'});
+  }
   sh.getRange(row, HEADERS.length).setValue(p.status);
   return json_({ ok: true });
 }
@@ -199,7 +207,7 @@ function initHeader_(sh) {
   // Төлөв баганыг сонголттой болгоно — гараар бичихэд алдаа гардаг
   var rule = SpreadsheetApp.newDataValidation()
     .requireValueInList(STATUSES, true).setAllowInvalid(false).build();
-  sh.getRange(2, HEADERS.length, 2000, 1).setDataValidation(rule);
+  sh.getRange(2, HEADERS.length, sh.getMaxRows() - 1, 1).setDataValidation(rule);
 }
 
 
@@ -232,24 +240,40 @@ function json_(o) {
 }
 
 
-/**
- * Web3Forms-оос татгалзвал ЭНЭ ФУНКЦИЙГ идэвхжүүлж, handleLead_ доторх
- * appendRow-ийн дараа notify_(p) гэж дуудна. Тэгэхгүй бол хүсэлт
- * болгонд хоёр имэйл ирнэ.
- *
-function notify_(p) {
+function notify_(p, id) {
+  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
+  if (!to) throw new Error('NOTIFY_EMAIL');
   MailApp.sendEmail({
-    to: 'ganboldamarbold1@gmail.com',
-    subject: 'Gerelt — шинэ хүсэлт: ' + cut_(p.name),
+    to: to,
+    subject: 'Gerelt Solutions — Шинэ захиалга #' + id,
     body: [
+      'Захиалгын код: ' + id,
       'Нэр: ' + cut_(p.name),
       'Холбоо барих: ' + cut_(p.contact),
       'Багц: ' + cut_(p.pkg),
       'Үйлчилгээ: ' + cut_(p.service),
       'Төсөв: ' + cut_(p.budget),
-      '',
-      cut_(p.message, 4000)
+      '', cut_(p.message, 4000)
     ].join('\n')
   });
 }
-*/
+
+function payment_() {
+  return JSON.parse(PropertiesService.getScriptProperties().getProperty('PAYMENT') || 'null');
+}
+
+function savePayment_(p) {
+  var err = auth_(p);
+  if (err) return json_({ok:false, err:err});
+  var value = null;
+  if (p.clear !== true) {
+    var account = cut_(p.account, 100).replace(/\s/g, '').toUpperCase();
+    var bank = cut_(p.bank, 80), owner = cut_(p.owner, 120);
+    if (!bank || !owner || !/^(?:\d{6,34}|MN\d{18})$/.test(account)) {
+      return json_({ok:false, err:'Банк, хүлээн авагч болон дансны дугаараа шалгана уу.'});
+    }
+    value = {bank:bank, owner:owner, account:account};
+  }
+  PropertiesService.getScriptProperties().setProperty('PAYMENT', JSON.stringify(value));
+  return json_({ok:true, payment:value});
+}

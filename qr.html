@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="mn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>Дансны QR · Gerelt Solutions</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111;color:#fff;font:16px/1.5 system-ui;margin:0}
+main{max-width:480px;margin:6vh auto;padding:24px}
+small,a{color:#ffd468;font-weight:700}
+h1{font-size:1.8rem;margin:20px 0 8px}
+p{color:#ccc;margin:0 0 24px}
+input,a{display:block;width:100%;padding:14px;border-radius:8px;font:inherit}
+input{margin-top:8px;border:1px solid #aaa;background:#222;color:white;text-transform:uppercase}
+a{background:#ffd468;color:#151515;text-decoration:none;font-weight:700}
+section{text-align:center;overflow-wrap:anywhere}
+img{display:block;width:min(100%,280px);margin:16px auto}
+</style>
+<main>
+  <small>GERELT SOLUTIONS</small>
+  <h1>Дансны QR үүсгэх</h1>
+  <p>Дугаар зөвхөн энэ хөтөч дээр боловсруулагдана. QR хугацаагүй бөгөөд уншуулахад дансны дугаар харагдана.</p>
+  <label>Дансны дугаар эсвэл IBAN
+    <input id="number" autocomplete="off" maxlength="50" placeholder="MN…">
+  </label>
+  <section id="output" aria-live="polite"></section>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script src="account-qr.js"></script>
+<script>
+const field = document.getElementById('number');
+const output = document.getElementById('output');
+field.oninput = () => {
+  const account = field.value.replace(/\s/g,'').toUpperCase();
+  renderAccount(output,{account},true);
+  if (account && !output.firstChild) output.textContent = '6–34 оронтой дугаар эсвэл MN-ээр эхэлсэн 20 тэмдэгт оруулна уу.';
+};
+</script>
+</html>
