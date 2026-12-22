@@ -95,5 +95,23 @@ test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
   assert.equal(order.ok,true);
   assert.equal(order.payment,null);
   assert.equal(rows[2][12],'Илгээж чадсангүй');
+  await page.evaluate(()=>closeAdmin());
+  let fallbackCount=0;
+  const legacyReply = json=>route=>route.fulfill({
+    headers:{'access-control-allow-origin':'*','access-control-allow-headers':'content-type'},json
+  });
+  await page.route('https://script.google.com/**',legacyReply({ok:true}));
+  await page.route('https://api.web3forms.com/**',route=>{
+    if(route.request().method()==='POST') fallbackCount++;
+    return legacyReply({success:true})(route);
+  });
+  await page.evaluate(()=>openRequest('Тест',''));
+  await page.fill('#rName','Тест');
+  await page.fill('#rContact','00123456');
+  await page.click('#orderFields .sbtn');
+  await page.waitForSelector('#customerQR img');
+  assert.equal(await page.textContent('#customerQR strong'),defaults.payment.account);
+  assert.equal(fallbackCount,1);
+  assert.match(await page.textContent('#transferMemo'),/нэрээ/);
   assert.deepEqual(errors,[]);
 });

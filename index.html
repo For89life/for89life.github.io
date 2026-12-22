@@ -1684,7 +1684,7 @@ html.js .rv.in{opacity:1;transform:none;}
       <p class="msub">Ажлын нэг өдрийн дотор тантай холбогдоно.</p>
       <p id="orderCode"></p>
       <div id="transfer" hidden>
-        <p>Үнийн дүнг бидэнтэй тохирсны дараа шилжүүлнэ үү. Гүйлгээний утгад захиалгын кодоо бичээрэй.</p>
+        <p>Үнийн дүнг бидэнтэй тохирсны дараа шилжүүлнэ үү. <span id="transferMemo">Гүйлгээний утгад захиалгын кодоо бичээрэй.</span></p>
         <div id="customerQR"></div>
         <button class="sbtn" type="button" onclick="copyAccount(this)">Дансны дугаар хуулах</button>
       </div>
@@ -1778,6 +1778,9 @@ html.js .rv.in{opacity:1;transform:none;}
 <script src="orders.js"></script>
 <script>
 var FORM = {
+  // Зөвхөн өмнөх Apps Script хувилбарын мэдэгдэлд хэрэглэнэ.
+  key: '6f402b4d-b778-44ca-90a5-a5b59ed5b682',
+  subject: 'Gerelt Solutions — шинэ хүсэлт',
   // Apps Script-ийн /exec хаяг. Олон нийтэд ил байх нь зохиомжийн дагуу
   // — нууцлалыг token биш, серверийн ADMIN_PASS хариуцна.
   // Заавар: google-sheet/ТОХИРУУЛГА.md
@@ -1785,6 +1788,31 @@ var FORM = {
   token: 'gerelt-2026',      // Code.gs доторх TOKEN-той ижил байх ёстой
   fallback: { phone: '+976 7210-0262', mail: 'gereltsolutions01@gmail.com' }
 };
+
+async function sendToForm(p){
+  if (!FORM.key) return false;
+  try{
+    var r = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: FORM.key,
+        subject: FORM.subject,
+        from_name: p.name || 'Нэргүй',
+        'Төрөл': p.type || '',
+        'Нэр': p.name || '',
+        'Холбоо барих': p.contact || '',
+        'Үйлчилгээ': p.service || '',
+        'Төсөв': p.budget || '',
+        'Тайлбар': p.message || '',
+        'Илгээсэн хуудас': location.href,
+        botcheck: ''                 // спам шүүлтүүр
+      })
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    return r.ok && d.success === true;
+  }catch(e){ return false; }
+}
 
 // Google Sheet рүү бүртгэнэ. Апп скрипт OPTIONS хүсэлтэд
 // хариу өгдөггүй тул Content-Type-ийг text/plain болгож preflight-гүй
@@ -2150,7 +2178,12 @@ async function submitRequest(){
   const label=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='Илгээж байна…';}
 
-  const order=await sendToSheet({pkg:_reqPkg,name,contact,service,budget,message:brief});
+  const payload={type:'Багцын хүсэлт — '+_reqPkg,pkg:_reqPkg,name,contact,service,budget,message:brief};
+  const order=await sendToSheet(payload);
+  if(order && !('payment' in order) && !order.mail && !order.id){
+    order.payment=legacyAccount;
+    if(!await sendToForm(payload)) console.warn('Web3Forms мэдэгдэл илгээж чадсангүй');
+  }
   if(btn){btn.disabled=false;btn.textContent=label;}
 
   if(order){
@@ -2246,7 +2279,10 @@ async function loadLeads(){
     return false;
   }
   document.getElementById('aP').value='';
-  loadBank(d.payment);
+  const legacy = !('payment' in d);
+  loadBank(legacy ? legacyAccount : d.payment);
+  for(const field of bankForm.elements) field.disabled=legacy;
+  if(legacy) bankNote.textContent='Данс өөрчлөхийн тулд Apps Script-ийг шинэчилнэ үү. Одоогоор Web3Forms ашиглаж байна.';
   ADMIN.rows=d.rows||[];
   ADMIN.total=d.total||ADMIN.rows.length;
   document.getElementById('aLogin').style.display='none';

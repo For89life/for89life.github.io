@@ -1,7 +1,12 @@
+const legacyAccount = {bank:'TDB', owner:'Амарболд', account:'220004000453202866'};
+
 function showReceipt(order) {
   document.getElementById('orderFields').hidden = true;
   const receipt = document.getElementById('receipt');
   receipt.hidden = false;
+  document.getElementById('transferMemo').textContent = order.id
+    ? 'Гүйлгээний утгад захиалгын кодоо бичээрэй.'
+    : 'Гүйлгээний утгад захиалга өгсөн нэрээ бичээрэй.';
   document.getElementById('orderCode').textContent = order.id ? 'Захиалгын код · ' + order.id : '';
   document.getElementById('transfer').hidden = !order.payment;
   document.querySelector('#transfer button').textContent = 'Дансны дугаар хуулах';
