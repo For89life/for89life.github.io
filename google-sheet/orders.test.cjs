@@ -75,9 +75,13 @@ test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
   await page.fill('#rName','=1+2');
   await page.fill('#rContact','00123456');
   await page.click('#orderFields .sbtn');
-  await page.waitForSelector('#customerQR img');
-  assert.equal(await page.textContent('#customerQR strong'),'00123456');
-  assert.equal(await page.getAttribute('#customerQR img','src'),png);
+  const checkReceipt = async code => {
+    await page.waitForSelector('#receipt h3');
+    assert.equal(await page.textContent('#orderCode'),code ? 'Захиалгын код · '+code : '');
+    assert.equal(await page.locator('#receipt img, #receipt canvas, #transfer').count(),0);
+    assert.doesNotMatch(await page.innerText('#receipt'),/данс|шилжүүлэг|QR/i);
+  };
+  await checkReceipt(rows[1][11]);
   assert.equal(rows[1][1],"'=1+2");
   assert.equal(sent.length,1);
   assert.equal(sent[0].to,'test@example.invalid');
@@ -109,9 +113,7 @@ test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
   await page.fill('#rName','Тест');
   await page.fill('#rContact','00123456');
   await page.click('#orderFields .sbtn');
-  await page.waitForSelector('#customerQR img');
-  assert.equal(await page.textContent('#customerQR strong'),defaults.payment.account);
+  await checkReceipt(null);
   assert.equal(fallbackCount,1);
-  assert.match(await page.textContent('#transferMemo'),/нэрээ/);
   assert.deepEqual(errors,[]);
 });

@@ -594,8 +594,8 @@ html.js .rv.in{opacity:1;transform:none;}
 #paymentSettings summary{cursor:pointer;padding:1rem 0;font-weight:600}
 .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.5rem;padding-bottom:1rem}
 .pay-grid .btn{margin-bottom:.5rem}
-#customerQR,#previewQR{text-align:center;overflow-wrap:anywhere}
-#customerQR img,#previewQR img{display:block;width:min(100%,224px);margin:1rem auto}
+#previewQR{text-align:center;overflow-wrap:anywhere}
+#previewQR img{display:block;width:min(100%,224px);margin:1rem auto}
 #previewQR a{display:inline-block;padding:.75rem;color:inherit;text-decoration:underline}
 #ap-messages{overflow-x:auto}
 .atable details{max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1683,11 +1683,6 @@ html.js .rv.in{opacity:1;transform:none;}
       <h3 tabindex="-1">Захиалга бүртгэгдлээ</h3>
       <p class="msub">Ажлын нэг өдрийн дотор тантай холбогдоно.</p>
       <p id="orderCode"></p>
-      <div id="transfer" hidden>
-        <p>Үнийн дүнг бидэнтэй тохирсны дараа шилжүүлнэ үү. <span id="transferMemo">Гүйлгээний утгад захиалгын кодоо бичээрэй.</span></p>
-        <div id="customerQR"></div>
-        <button class="sbtn" type="button" onclick="copyAccount(this)">Дансны дугаар хуулах</button>
-      </div>
       <button class="sbtn" type="button" onclick="closeRequest()">Хаах</button>
     </section>
   </div>
@@ -1775,7 +1770,7 @@ html.js .rv.in{opacity:1;transform:none;}
 
 <script src="vendor/qrcode.js"></script>
 <script src="account-qr.js"></script>
-<script src="orders.js"></script>
+<script src="orders.js?v=2"></script>
 <script>
 var FORM = {
   // Зөвхөн өмнөх Apps Script хувилбарын мэдэгдэлд хэрэглэнэ.
@@ -2181,7 +2176,6 @@ async function submitRequest(){
   const payload={type:'Багцын хүсэлт — '+_reqPkg,pkg:_reqPkg,name,contact,service,budget,message:brief};
   const order=await sendToSheet(payload);
   if(order && !('payment' in order) && !order.mail && !order.id){
-    order.payment=legacyAccount;
     if(!await sendToForm(payload)) console.warn('Web3Forms мэдэгдэл илгээж чадсангүй');
   }
   if(btn){btn.disabled=false;btn.textContent=label;}
