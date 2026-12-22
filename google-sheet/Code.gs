@@ -241,10 +241,12 @@ function json_(o) {
 
 
 function notify_(p, id) {
-  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  if (!to) throw new Error('NOTIFY_EMAIL');
+  var recipients = (PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || '')
+    .split(',').map(function(address) { return address.trim(); }).filter(Boolean);
+  if (!recipients.length) throw new Error('NOTIFY_EMAIL');
   MailApp.sendEmail({
-    to: to,
+    to: recipients[0],
+    ...(recipients.length > 1 ? {bcc: recipients.slice(1).join(',')} : {}),
     subject: 'Gerelt Solutions — Шинэ захиалга #' + id,
     body: [
       'Захиалгын код: ' + id,
@@ -259,7 +261,10 @@ function notify_(p, id) {
 }
 
 function payment_() {
-  return JSON.parse(PropertiesService.getScriptProperties().getProperty('PAYMENT') || 'null');
+  var stored = PropertiesService.getScriptProperties().getProperty('PAYMENT');
+  // Админ дансыг нуух үед 'null' хадгалагдана.
+  if (stored == null) return {bank:'TDB', owner:'Амарболд', account:'220004000453202866'};
+  return JSON.parse(stored);
 }
 
 function savePayment_(p) {

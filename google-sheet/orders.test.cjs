@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const {chromium} = require('playwright');
 
 test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
-  const settings = {ADMIN_PASS:'test', NOTIFY_EMAIL:'test@example.invalid'};
+  const settings = {ADMIN_PASS:'test', NOTIFY_EMAIL:'test@example.invalid, other@example.invalid'};
   const sent = [], rows = [[]];
   const props = {getProperty:k=>settings[k], setProperty:(k,v)=>settings[k]=v};
   const sheet = {
@@ -29,6 +29,11 @@ test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
   vm.runInContext(fs.readFileSync('google-sheet/Code.gs','utf8'),api);
   Object.assign(api,{json_:v=>v, sheet_:()=>sheet, ssUrl_:()=>'',fmtDate_:()=>''});
   const post = data=>api.doPost({postData:{contents:JSON.stringify(data)}});
+  const defaults = post({action:'list',pass:'test'});
+  assert.equal(defaults.payment.bank,'TDB');
+  assert.equal(defaults.payment.owner,'Амарболд');
+  assert.equal(defaults.payment.account,'220004000453202866');
+  assert.ok(!JSON.stringify(defaults).includes('@example.invalid'));
   assert.equal(post({action:'payment',clear:true}).ok,false);
   assert.equal(post({action:'list'}).ok,false);
   assert.equal(post({action:'payment',pass:'test',account:'invalid',owner:'X',bank:'B'}).ok,false);
@@ -75,7 +80,9 @@ test('Захиалга, QR, мэдэгдэл, төлөв', async t => {
   assert.equal(await page.getAttribute('#customerQR img','src'),png);
   assert.equal(rows[1][1],"'=1+2");
   assert.equal(sent.length,1);
-  assert.equal(sent[0].to,settings.NOTIFY_EMAIL);
+  assert.equal(sent[0].to,'test@example.invalid');
+  assert.equal(sent[0].bcc,'other@example.invalid');
+  assert.ok(!JSON.stringify(post({action:'list',pass:'test'})).includes('@example.invalid'));
   assert.ok(sent[0].subject.includes(rows[1][11]));
   await page.evaluate(()=>closeRequest());
   await login();
